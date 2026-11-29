@@ -30,7 +30,11 @@ static bool print_node(const Node *parent, const Op &op) {
             return false;
         }
 
-        if (was_number && op.is_number) putchar(' ');
+        if (was_number && op.is_number &&
+            // 1 0 has no space between them
+            (strcmp(parent->op.op, "1") != 0 || strcmp(op.op, "0") != 0)) {
+            putchar(' ');
+        }
         fputs(op.op, stdout);
         return op.is_number;
     }
