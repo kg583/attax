@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "ops.h"
 #include "primes.h"
+#include "state.h"
 
 
 bool add(const int64_t a, const int64_t b, int64_t &result) {
@@ -582,53 +583,63 @@ bool swap(State *state) {
     return true;
 }
 
-bool push(State *state, const int64_t val) {
-    if (DEPTH + 1 > MAX_STACK) return false;
+std::function<bool(State*)> push(const int64_t val) {
+    return [val](State *state) {
+        if (DEPTH + 1 > MAX_STACK) return false;
 
-    STACK[DEPTH] = val;
-    DEPTH += 1;
-    return true;
+        STACK[DEPTH] = val;
+        DEPTH += 1;
+        return true;
+    };
 }
 
-bool tuck(State *state, const int64_t val) {
-    if (DEPTH < 1 || DEPTH + 1 > MAX_STACK) return false;
+std::function<bool(State*)> tuck(const int64_t val) {
+    return [val](State *state) {
+        if (DEPTH < 1 || DEPTH + 1 > MAX_STACK) return false;
 
-    STACK[DEPTH] = STACK[DEPTH - 1];
-    STACK[DEPTH - 1] = val;
-    DEPTH += 1;
-    return true;
+        STACK[DEPTH] = STACK[DEPTH - 1];
+        STACK[DEPTH - 1] = val;
+        DEPTH += 1;
+        return true;
+    };
 }
 
-bool unary(State *state, bool (*op)(int64_t, int64_t &result)) {
-    if (DEPTH < 1) return false;
+std::function<bool(State*)> unary(bool (*op)(int64_t, int64_t&)) {
+    return [op](State *state) {
+        if (DEPTH < 1) return false;
 
-    int64_t result;
-    if (!op(STACK[DEPTH - 1], result)) return false;
+        int64_t result;
+        if (!(*op)(STACK[DEPTH - 1], result)) return false;
 
-    STACK[DEPTH - 1] = result;
-    return true;
+        STACK[DEPTH - 1] = result;
+        return true;
+    };
 }
 
-bool binary(State *state, bool (*op)(int64_t, int64_t, int64_t &result)) {
-    if (DEPTH < 2) return false;
+std::function<bool(State*)> binary(bool (*op)(int64_t, int64_t, int64_t&)) {
+    return [op](State *state) {
+        if (DEPTH < 2) return false;
 
-    int64_t result;
-    if (!op(STACK[DEPTH - 2], STACK[DEPTH - 1], result)) return false;
+        int64_t result;
+        if (!(*op)(STACK[DEPTH - 2], STACK[DEPTH - 1], result)) return false;
 
-    STACK[DEPTH - 2] = result;
-    DEPTH -= 1;
-    return true;
+        STACK[DEPTH - 2] = result;
+        DEPTH -= 1;
+        return true;
+    };
 }
 
-bool ternary(State *state, bool (*op)(int64_t, int64_t, int64_t, int64_t &result)) {
-    if (DEPTH < 3) return false;
+std::function<bool(State*)> ternary(bool (*op)(int64_t, int64_t, int64_t, int64_t&)) {
+    return [op](State *state) {
+        if (DEPTH < 3) return false;
 
-    int64_t result;
-    if (!op(STACK[DEPTH - 3], STACK[DEPTH - 2], STACK[DEPTH - 1], result)) return false;
+        int64_t result;
+        if (!(*op)(STACK[DEPTH - 3], STACK[DEPTH - 2], STACK[DEPTH - 1], result)) return false;
 
-    STACK[DEPTH - 3] = result;
-    DEPTH -= 2;
-    return true;
+        STACK[DEPTH - 3] = result;
+        DEPTH -= 2;
+        return true;
+    };
 }
 
 bool X(State* state) {
@@ -650,13 +661,13 @@ bool Y(State* state) {
 bool x(State* state) {
     if (!state->x_init) return false;
 
-    return push(state, state->x);
+    return push(state->x)(state);
 }
 
 bool y(State* state) {
     if (!state->y_init) return false;
 
-    return push(state, state->y);
+    return push(state->y)(state);
 }
 
 

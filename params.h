@@ -37,9 +37,7 @@ constexpr const char* OPS[] = {
     "^",
     "v",
     "c",
-    "X",
-    "x",
-    // "#",
+    "#",
     // ":C",
     // ":G"
 };
@@ -53,7 +51,7 @@ static_assert(MAX_LITERAL <= INT64_MAX,
 static_assert(std::size(targets) == NUM_INPUTS,
               "Input array length doesn't match target array length");
 
-#define NUM_OPS (sizeof OPS / sizeof OPS[0])
+#define NUM_OPS (std::size(OPS))
 
 
 #endif

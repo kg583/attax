@@ -1,7 +1,6 @@
 #ifndef STATE_H
 #define STATE_H
 
-#include <math.h>
 #include <stdint.h>
 #include <string.h>
 #include <functional>
@@ -59,31 +58,9 @@ struct StatesEqual {
 
 
 typedef struct {
-    uint64_t opcode;
+    char op[8];
     bool is_number;
 } Op;
-
-// TODO: maybe make this faster? Made it generic for now incase we implement macros (E|+)
-inline uint8_t length(const Op op) {
-    const uint64_t base = op.is_number ? 10 : 256;
-    uint8_t count = 1;
-
-    for (uint64_t value = op.opcode; value >= base; value /= base) {
-        count++;
-    }
-
-    return count;
-}
-
-inline uint64_t opcode(const char* name) {
-    uint64_t opcode = 0;
-    for (size_t i = 0; i < strlen(name); i++) {
-        opcode <<= 8;
-        opcode += name[i];
-    }
-
-    return opcode;
-}
 
 
 typedef struct Node {
@@ -92,11 +69,11 @@ typedef struct Node {
     Op op;
 } Node;
 
-static inline bool matches_target(const State &state, int64_t target) {
+static bool matches_target(const State &state, int64_t target) {
     return state.depth > 0 && match_output(state.stack[state.depth - 1], target);
 }
 
-static inline bool matches_targets(const Node *node) {
+static bool matches_targets(const Node *node) {
     for (size_t k = 0; k < NUM_INPUTS; k++) {
         if (!matches_target(node->states[k], targets[k])) {
             return false;
