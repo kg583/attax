@@ -22,20 +22,14 @@ static bool execute(State *state, const Op &op) {
     return false;
 }
 
-static void print_source(const Node *parent, const Op &last_op) {
-    Op instructions[MAX_LENGTH];
-    size_t count = 1;
-    instructions[0] = last_op;
-
-    for (const Node *node = parent; node->parent; node = node->parent) {
-        instructions[count++] = node->op;
+static bool print_node(const Node *parent, const Op &op) {
+    if (parent) {
+        const bool was_number = print_node(parent->parent, parent->op);
+        if (was_number && op.is_number) putchar(' ');
+        fputs(strcmp(op.op, "10") == 0 ? "A" : op.op, stdout);
+        return op.is_number;
     }
-
-    while (count > 0) {
-        fputs(instructions[--count].op, stdout);
-    }
-
-    putchar('\n');
+    return false;
 }
 
 // Doesn't cache
@@ -62,7 +56,8 @@ static void search_final_level(const CacheLevel *cache, std::vector<Op> *opcodes
                     }
                 }
                 if (k == NUM_INPUTS) {
-                    print_source(parent, op);
+                    print_node(parent, op);
+                    putchar('\n');
                 }
             }
         }
@@ -170,7 +165,8 @@ int main() {
                     }
 
                     if (matches_targets(child)) {
-                        print_source(parent, op);
+                        print_node(parent, op);
+                        putchar('\n');
                     }
 
                     // Already seen
