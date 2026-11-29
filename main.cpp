@@ -25,8 +25,13 @@ static bool execute(State *state, const Op &op) {
 static bool print_node(const Node *parent, const Op &op) {
     if (parent) {
         const bool was_number = print_node(parent->parent, parent->op);
+        if (strcmp(op.op, "10") == 0) {
+            putchar('A');
+            return false;
+        }
+
         if (was_number && op.is_number) putchar(' ');
-        fputs(strcmp(op.op, "10") == 0 ? "A" : op.op, stdout);
+        fputs(op.op, stdout);
         return op.is_number;
     }
     return false;
