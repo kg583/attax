@@ -97,6 +97,8 @@ bool Y(State* state);
 bool x(State* state);
 bool y(State* state);
 
+bool depth(State* state);
+
 bool divmod(State *state);
 bool square_two(State *state);
 
@@ -180,6 +182,8 @@ static std::unordered_map<std::string, std::function<bool(State*)>> DISPATCH = {
         {"|n", binary(int_nth_root)},
         {"|p", unary(is_prime)},
         {"|q", unary(int_sqrt)},
+
+        {"|d", depth},
     };
 
 

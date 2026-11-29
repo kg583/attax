@@ -68,6 +68,7 @@ Akin to pysearch, we generate all possible expressions of a given length, with r
 | `Y`   | Set `Y`          | Done       |   | `:P`   | Next prime `>= a`       | Done       |
 | `x`   | Push `X`         | Done       |   | `:t`   | `totient(a)`            | Done       |
 | `y`   | Push `Y`         | Done       |   |        |                         |            |
+|       |                  |            |   | `\|d`  | Stack depth             | Done       |
 
 #### Int to Float Ops
 

@@ -670,6 +670,10 @@ bool y(State* state) {
     return push(state->y)(state);
 }
 
+bool depth(State* state) {
+    return push(state->depth)(state);
+}
+
 
 bool divmod(State *state) {
     if (DEPTH < 2) return false;
