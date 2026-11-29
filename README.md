@@ -76,7 +76,15 @@ Akin to pysearch, we generate all possible expressions of a given length, with r
 
 #### Other Ops
 
-TODO
+#### Constants
+
+| **Constant** | **Value**     |
+|--------------|---------------|
+| `VB`         | `2 ** 8`      |
+| `Vk`         | `10 ** 3`     |
+| `Vm`         | `0x7ffffffff` |
+| `VM`         | `10 ** 6`     |
+| `Vu`         | `2 ** 32`     |
 
 ### Cramming
 

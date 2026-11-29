@@ -184,6 +184,12 @@ static std::unordered_map<std::string, std::function<bool(State*)>> DISPATCH = {
         {"|q", unary(int_sqrt)},
 
         {"|d", depth},
+
+        {"VB", push(0x100)},
+        {"Vk", push(1000)},
+        {"Vm", push(0x7ffffffff)},
+        {"VM", push(1000000)},
+        {"Vu", push(0x100000000)}
     };
 
 
