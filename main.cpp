@@ -102,7 +102,7 @@ int main() {
     CacheLevel cache[MAX_LENGTH] = {};
 
     // Initialise root
-    Node *root = static_cast<Node*>(calloc(1, sizeof(Node)));
+    Node *root = new Node();
     if (!root) {
         return EXIT_FAILURE;
     }
@@ -116,7 +116,7 @@ int main() {
     }
 
     // Initialise cache
-    cache[0].nodes = static_cast<Node**>(malloc(sizeof(Node*)));
+    cache[0].nodes = new Node*();
     if (!cache[0].nodes) {
         free(root);
         return EXIT_FAILURE;
