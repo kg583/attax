@@ -133,7 +133,7 @@ int main() {
     seen.insert(root->states);
 
     int result = EXIT_SUCCESS;
-    Node *child = NULL;
+    Node *child = nullptr;
 
     for (int n = 1; n < MAX_LENGTH; n++) {
         for (int op_length = 1; op_length <= n; op_length++) {
@@ -147,7 +147,7 @@ int main() {
                 for (const Op &op : ops) {
                     // Allocate the new node if needed
                     if (!child) {
-                        child = static_cast<Node *>(malloc(sizeof(Node)));
+                        child = new Node();
                         if (!child) {
                             result = EXIT_FAILURE;
                             goto cleanup;
@@ -200,7 +200,7 @@ int main() {
 
                     // Add the child to its cache level
                     level->nodes[level->count++] = child;
-                    child = NULL;
+                    child = nullptr;
                 }
             }
         }
