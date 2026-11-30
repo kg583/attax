@@ -214,7 +214,7 @@ bool lcm(const int64_t a, const int64_t b, int64_t &result) {
 
 bool int_nth_root(const int64_t a, const int64_t b, int64_t &result) {
     if (b == 0) return false;
-    result = std::pow(std::abs(a), 1 / static_cast<long double>(b));
+    result = std::floor(std::pow(std::abs(a), 1 / static_cast<long double>(b)));
     return true;
 }
 
@@ -249,7 +249,7 @@ bool is_prime(int64_t a, int64_t &result) {
 }
 
 bool int_sqrt(const int64_t a, int64_t &result) {
-    result = floor(std::sqrt(std::abs(a)));
+    result = std::floor(std::sqrt(std::abs(a)));
     return true;
 }
 
@@ -257,8 +257,8 @@ bool set_interior(const int64_t a, int64_t &result) {
     if (a < 0) {
         result = -1;
     } else {
-        const auto width = std::bit_width(static_cast<uint64_t>(a));
-        result = static_cast<int64_t>((1 << width) - 1);
+        high_bit(a, result);
+        result = 2 * result - 1;
     }
     return true;
 }
@@ -316,23 +316,21 @@ bool sign(const int64_t a, int64_t &result) {
 }
 
 bool popcount(const int64_t a, int64_t &result) {
-    // GCC extension
-    result = __builtin_popcount(a);
+    result = std::popcount(static_cast<uint64_t>(std::abs(a)));
     return true;
 }
 
 bool floor_log_2(const int64_t a, int64_t &result) {
     if (a == 0) return false;
 
-    // GCC extension
-    result = 63 - __builtin_clzll(std::abs(a));
+    result = std::bit_width(static_cast<uint64_t>(std::abs(a))) - 1;
     return true;
 }
 
 bool floor_log_10(const int64_t a, int64_t &result) {
     if (a == 0) return false;
 
-    result = std::log10(std::abs(a));
+    result = std::floor(std::log10(std::abs(a)));
     return true;
 }
 
