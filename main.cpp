@@ -44,8 +44,6 @@ static bool print_node(const Node *parent, const Op &op) {
 // Doesn't cache
 // Executes one input at a time and compares each output to the target
 static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
-    State current_state;
-
     for (int op_length = 1; op_length <= MAX_LENGTH; op_length++) {
         std::vector<Op> &ops = opcodes[op_length];
         // Assumes that the output isn't a constant like [1, 1, 1, 1] etc.
@@ -57,8 +55,8 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
             for (const Op &op : ops) {
                 size_t k = 0;
                 for (; k < NUM_INPUTS; k++) {
-                    current_state = parent->states[k];
-                    if (!execute(&current_state, op) || !matches_target(current_state, targets[k])) {
+                    State state = parent->states[k];
+                    if (!execute(&state, op) || !state.matches_target(targets[k])) {
                         break;
                     }
                 }
@@ -82,6 +80,7 @@ int main() {
         Op op;
         strcpy(op.op, name);
         op.is_number = false;
+
         if (LENGTH <= MAX_LENGTH) {
             OPCODES[LENGTH].push_back(op);
         }
@@ -117,7 +116,7 @@ int main() {
     cache[0].emplace_back(root);
 
     // Initialise hashset
-    std::unordered_set<const State*, StatesHash, StatesEqual> seen;
+    std::unordered_set<std::array<State, NUM_INPUTS>, State::Hash> seen;
     // TODO: make this estimate better (this is an upper bound)
     const double b = (NUM_OPS + MAX_LITERAL + 1);
     // 1 + b + b**2 + b**3 ...
@@ -126,9 +125,6 @@ int main() {
     // seen.reserve(estimate);
     seen.insert(root->states);
 
-    int result = EXIT_SUCCESS;
-    Node *child = nullptr;
-
     for (int n = 1; n < MAX_LENGTH; n++) {
         for (int op_length = 1; op_length <= n; op_length++) {
             const std::vector<Op> &ops = OPCODES[op_length];
@@ -136,14 +132,7 @@ int main() {
 
             for (Node *parent : cache[n - op_length]) {
                 for (const Op &op : ops) {
-                    // Allocate the new node if needed
-                    if (!child) {
-                        child = new Node();
-                        if (!child) {
-                            result = EXIT_FAILURE;
-                            goto cleanup;
-                        }
-                    }
+                    Node *child = new Node();
 
                     // Initialise the child
                     *child = *parent;
@@ -160,7 +149,7 @@ int main() {
                         continue;
                     }
 
-                    if (matches_targets(child)) {
+                    if (child->matches_targets()) {
                         print_node(parent, op);
                         putchar('\n');
                     }
@@ -172,7 +161,6 @@ int main() {
 
                     // Add the child to its cache level
                     cache[n].push_back(child);
-                    child = nullptr;
                 }
             }
         }
@@ -183,7 +171,5 @@ int main() {
     search_final_level(&cache, OPCODES);
     printf("Length %d done\n", MAX_LENGTH);
 
-cleanup:
-    free(child);
-    return result;
+    return EXIT_SUCCESS;
 }
