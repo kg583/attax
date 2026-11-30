@@ -25,7 +25,7 @@ static constexpr int64_t targets[] = {
     2,65,730
 };
 
-inline bool match_output(int64_t actual, int64_t target) {
+inline bool match_output(const int64_t actual, const int64_t target) {
     return actual == target;
 }
 

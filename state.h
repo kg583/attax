@@ -11,13 +11,13 @@ class State {
 
 public:
     int64_t stack[MAX_STACK];
-    uint8_t depth;
+    uint8_t depth = 0;
 
-    int64_t x;
-    int64_t y;
+    int64_t x = 0;
+    int64_t y = 0;
 
-    bool x_init;
-    bool y_init;
+    bool x_init = false;
+    bool y_init = false;
 
     bool operator==(const State &other) const {
         return depth == other.depth &&

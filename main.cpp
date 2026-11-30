@@ -106,8 +106,6 @@ int main() {
     for (size_t i = 0; i < NUM_INPUTS; i++) {
         root->states[i].depth = 1;
         root->states[i].stack[0] = inputs[i];
-        root->states[i].x_init = false;
-        root->states[i].y_init = false;
     }
 
     // Initialise cache
