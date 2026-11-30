@@ -294,19 +294,22 @@ bool toggle_bit(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool multiplicity(int64_t a, int64_t b, int64_t &result) {
-    a = std::abs(a);
     b = std::abs(b);
 
+    // Infinity in interpreter
+    if (a == 0) return false;
+
     // Timeout in interpreter
-    if (b == 1) {
-        return false;
-    }
+    if (b == 1) return false;
 
     result = 0;
-    while (a % b == 0) {
-      a /= b;
-      result += 1;
+    if (b != 0) {
+        while (a % b == 0) {
+            a /= b;
+            result += 1;
+        }
     }
+
     return true;
 }
 
