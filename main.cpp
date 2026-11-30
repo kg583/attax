@@ -106,12 +106,6 @@ int main() {
 
     // Initialise hashset
     std::unordered_set<std::array<State, NUM_INPUTS>, State::Hash> seen;
-    // TODO: make this estimate better (this is an upper bound)
-    const double b = (NUM_OPS + MAX_LITERAL + 1);
-    // 1 + b + b**2 + b**3 ...
-    const size_t estimate = ceil((pow(b, MAX_LENGTH) - 1.0) / (b - 1.0));
-
-    // seen.reserve(estimate);
     seen.insert(root->states);
 
     for (int n = 1; n < MAX_LENGTH; n++) {
