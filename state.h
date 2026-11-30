@@ -54,7 +54,8 @@ public:
 
 
 typedef struct {
-    char op[8];
+    char name[8];
+    std::function<bool(State*)> op;
     bool is_number;
 } Op;
 

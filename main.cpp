@@ -11,31 +11,20 @@
 #include "state.h"
 
 
-static bool execute(State *state, const Op &op) {
-    if (op.is_number) {
-        return push(std::stoll(op.op))(state);
-    }
-
-    if (const auto it = DISPATCH.find(op.op); it != DISPATCH.end()) {
-        return it->second(state);
-    }
-    return false;
-}
-
 static bool print_node(const Node *parent, const Op &op) {
     if (parent) {
         const bool was_number = print_node(parent->parent, parent->op);
-        if (strcmp(op.op, "10") == 0) {
+        if (strcmp(op.name, "10") == 0) {
             putchar('A');
             return false;
         }
 
         if (was_number && op.is_number &&
             // 1 0 has no space between them
-            (strcmp(parent->op.op, "1") != 0 || strcmp(op.op, "0") != 0)) {
+            (strcmp(parent->op.name, "1") != 0 || strcmp(op.name, "0") != 0)) {
             putchar(' ');
         }
-        fputs(op.op, stdout);
+        fputs(op.name, stdout);
         return op.is_number;
     }
     return false;
@@ -56,7 +45,7 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
                 size_t k = 0;
                 for (; k < NUM_INPUTS; k++) {
                     State state = parent->states[k];
-                    if (!execute(&state, op) || !state.matches_target(targets[k])) {
+                    if (!op.op(&state) || !state.matches_target(targets[k])) {
                         break;
                     }
                 }
@@ -69,16 +58,17 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
     }
 }
 
-#define LENGTH strlen(op.op)
+#define LENGTH strlen(op.name)
 
 
 int main() {
     std::vector<Op> OPCODES[MAX_LENGTH + 1];
 
     // Build ops
-    for (const char *name : OPS) {
+    for (const auto & [fst, snd] : OPS) {
         Op op;
-        strcpy(op.op, name);
+        strcpy(op.name, fst.c_str());
+        op.op = snd;
         op.is_number = false;
 
         if (LENGTH <= MAX_LENGTH) {
@@ -89,7 +79,8 @@ int main() {
     // Build int literals
     for (int64_t literal = 0; literal <= MAX_LITERAL; literal++) {
         Op op;
-        strcpy(op.op, std::to_string(literal).c_str());
+        strcpy(op.name, std::to_string(literal).c_str());
+        op.op = push(literal);
         op.is_number = true;
 
         if (LENGTH > MAX_LENGTH) break;
@@ -139,7 +130,7 @@ int main() {
 
                     // Execute op
                     size_t k = 0;
-                    while (k < NUM_INPUTS && execute(&child->states[k], op)) {
+                    while (k < NUM_INPUTS && op.op(&child->states[k])) {
                         k++;
                     }
                     // Reject the candidate if execution fails on any input
