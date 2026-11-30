@@ -254,9 +254,11 @@ bool int_sqrt(const int64_t a, int64_t &result) {
 }
 
 bool set_interior(const int64_t a, int64_t &result) {
-    result = a;
-    for (int64_t b = 1; b < a; b *= 2) {
-        result |= b;
+    if (a < 0) {
+        result = -1;
+    } else {
+        const auto width = std::bit_width(static_cast<uint64_t>(a));
+        result = static_cast<int64_t>((1 << width) - 1);
     }
     return true;
 }
