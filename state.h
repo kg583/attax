@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <functional>
+#include <memory>
 #include "params.h"
 
 
@@ -64,7 +65,7 @@ class Node {
 
 public:
     std::array<State, NUM_INPUTS> states;
-    Node *parent;
+    const Node *parent = nullptr;
     Op op;
 
     [[nodiscard]]
@@ -80,7 +81,7 @@ public:
 };
 
 
-typedef std::array<std::vector<Node*>, MAX_LENGTH> Cache;
+typedef std::array<std::vector<std::unique_ptr<Node>>, MAX_LENGTH> Cache;
 
 
 #endif

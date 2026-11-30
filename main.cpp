@@ -3,7 +3,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <algorithm>
+#include <memory>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "ops.h"
@@ -40,7 +42,7 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
             return op.is_number;
         }), ops.end());
 
-        for (const Node *parent : (*cache)[MAX_LENGTH - op_length]) {
+        for (const auto &parent : (*cache)[MAX_LENGTH - op_length]) {
             for (const Op &op : ops) {
                 size_t k = 0;
                 for (; k < NUM_INPUTS; k++) {
@@ -50,7 +52,7 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
                     }
                 }
                 if (k == NUM_INPUTS) {
-                    print_node(parent, op);
+                    print_node(parent.get(), op);
                     putchar('\n');
                 }
             }
@@ -108,18 +110,23 @@ int main() {
     std::unordered_set<std::array<State, NUM_INPUTS>, State::Hash> seen;
     seen.insert(root->states);
 
+    // Reuse the candidate until it is accepted into the cache
+    // to avoid having to allocate nodes that aren't used
+    std::unique_ptr<Node> child;
     for (int n = 1; n < MAX_LENGTH; n++) {
         for (int op_length = 1; op_length <= n; op_length++) {
             const std::vector<Op> &ops = OPCODES[op_length];
             if (ops.empty()) continue;
 
-            for (Node *parent : cache[n - op_length]) {
+            for (const auto &parent : cache[n - op_length]) {
                 for (const Op &op : ops) {
-                    Node *child = new Node();
+                    if (!child) {
+                        child = std::make_unique<Node>();
+                    }
 
                     // Initialise the child
-                    *child = *parent;
-                    child->parent = parent;
+                    child->states = parent->states;
+                    child->parent = parent.get();
                     child->op = op;
 
                     // Execute op
@@ -133,7 +140,7 @@ int main() {
                     }
 
                     if (child->matches_targets()) {
-                        print_node(parent, op);
+                        print_node(parent.get(), op);
                         putchar('\n');
                     }
 
@@ -143,7 +150,7 @@ int main() {
                     }
 
                     // Add the child to its cache level
-                    cache[n].push_back(child);
+                    cache[n].push_back(std::move(child));
                 }
             }
         }
