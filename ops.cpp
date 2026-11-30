@@ -249,7 +249,7 @@ bool is_prime(int64_t a, int64_t &result) {
 }
 
 bool int_sqrt(const int64_t a, int64_t &result) {
-    result = std::sqrt(a);
+    result = floor(std::sqrt(std::abs(a)));
     return true;
 }
 
