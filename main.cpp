@@ -43,7 +43,7 @@ static bool print_node(const Node *parent, const Op &op) {
 
 // Doesn't cache
 // Executes one input at a time and compares each output to the target
-static void search_final_level(const CacheLevel *cache, std::vector<Op> *opcodes) {
+static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
     State current_state;
 
     for (int op_length = 1; op_length <= MAX_LENGTH; op_length++) {
@@ -53,9 +53,7 @@ static void search_final_level(const CacheLevel *cache, std::vector<Op> *opcodes
             return op.is_number;
         }), ops.end());
 
-        const CacheLevel &parents = cache[MAX_LENGTH - op_length];
-        for (size_t i = 0; i < parents.count; i++) {
-            const Node *parent = parents.nodes[i];
+        for (const Node *parent : (*cache)[MAX_LENGTH - op_length]) {
             for (const Op &op : ops) {
                 size_t k = 0;
                 for (; k < NUM_INPUTS; k++) {
@@ -99,8 +97,6 @@ int main() {
         OPCODES[LENGTH].push_back(op);
     }
 
-    CacheLevel cache[MAX_LENGTH] = {};
-
     // Initialise root
     Node *root = new Node();
     if (!root) {
@@ -116,15 +112,9 @@ int main() {
     }
 
     // Initialise cache
-    cache[0].nodes = new Node*();
-    if (!cache[0].nodes) {
-        free(root);
-        return EXIT_FAILURE;
-    }
-
-    cache[0].nodes[0] = root;
-    cache[0].count = 1;
-    cache[0].capacity = 1;
+    Cache cache;
+    cache[0].reserve(1);
+    cache[0].emplace_back(root);
 
     // Initialise hashset
     std::unordered_set<const State*, StatesHash, StatesEqual> seen;
@@ -133,7 +123,7 @@ int main() {
     // 1 + b + b**2 + b**3 ...
     const size_t estimate = ceil((pow(b, MAX_LENGTH) - 1.0) / (b - 1.0));
 
-    seen.reserve(estimate);
+    // seen.reserve(estimate);
     seen.insert(root->states);
 
     int result = EXIT_SUCCESS;
@@ -144,10 +134,7 @@ int main() {
             const std::vector<Op> &ops = OPCODES[op_length];
             if (ops.empty()) continue;
 
-            const CacheLevel *parents = &cache[n - op_length];
-            for (size_t i = 0; i < parents->count; i++) {
-                Node *parent = parents->nodes[i];
-
+            for (Node *parent : cache[n - op_length]) {
                 for (const Op &op : ops) {
                     // Allocate the new node if needed
                     if (!child) {
@@ -183,48 +170,20 @@ int main() {
                         continue;
                     }
 
-                    CacheLevel *level = &cache[n];
-
-                    // Grow the cache array if necessary
-                    if (level->count == level->capacity) {
-                        const size_t new_capacity = level->capacity ? level->capacity * 2 : 16;
-
-                        Node **new_nodes = static_cast<Node**>(realloc(
-                            level->nodes,
-                            new_capacity * sizeof(Node*)
-                        ));
-
-                        if (!new_nodes) {
-                            result = EXIT_FAILURE;
-                            goto cleanup;
-                        }
-
-                        level->nodes = new_nodes;
-                        level->capacity = new_capacity;
-                    }
-
                     // Add the child to its cache level
-                    level->nodes[level->count++] = child;
+                    cache[n].push_back(child);
                     child = nullptr;
                 }
             }
         }
 
-        printf("Length %d done (%zu expressions)\n", n, cache[n].count);
+        printf("Length %d done (%zu expressions)\n", n, cache[n].size());
     }
 
-    search_final_level(cache, OPCODES);
+    search_final_level(&cache, OPCODES);
     printf("Length %d done\n", MAX_LENGTH);
 
 cleanup:
     free(child);
-    // Free every node and cache array
-    for (const CacheLevel &level : cache) {
-        for (size_t i = 0; i < level.count; i++)
-            free(level.nodes[i]);
-
-        free(level.nodes);
-    }
-
     return result;
 }

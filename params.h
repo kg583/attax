@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#define MAX_LENGTH 4
+#define MAX_LENGTH 6
 
 // Set to 0 for automatic worst-case
 #define MAX_STACK 100
@@ -22,7 +22,7 @@ static constexpr int64_t inputs[] = {
 };
 
 static constexpr int64_t targets[] = {
-    10,10,10
+    2,65,730
 };
 
 inline bool match_output(int64_t actual, int64_t target) {

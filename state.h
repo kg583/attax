@@ -83,13 +83,7 @@ static bool matches_targets(const Node *node) {
     return true;
 }
 
-
-typedef struct {
-    Node **nodes;
-    size_t count;
-    size_t capacity;
-} CacheLevel;
-
+typedef std::array<std::vector<Node*>, MAX_LENGTH> Cache;
 
 
 #endif
