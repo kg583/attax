@@ -38,9 +38,9 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
     for (int op_length = 1; op_length <= MAX_LENGTH; op_length++) {
         std::vector<Op> &ops = opcodes[op_length];
         // Assumes that the output isn't a constant like [1, 1, 1, 1] etc.
-        ops.erase(std::remove_if(ops.begin(), ops.end(), [](const Op &op) {
+        std::erase_if(ops, [](const Op &op) {
             return op.is_number;
-        }), ops.end());
+        });
 
         for (const auto &parent : (*cache)[MAX_LENGTH - op_length]) {
             for (const Op &op : ops) {
