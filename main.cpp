@@ -110,6 +110,7 @@ int main() {
     std::unique_ptr<Node> child;
     for (int n = 1; n < MAX_LENGTH; n++) {
         for (int op_length = 1; op_length <= n; op_length++) {
+            const int remaining = MAX_LENGTH - n - op_length;
             const std::vector<Op> &ops = OPCODES[op_length];
             if (ops.empty()) continue;
 
@@ -128,7 +129,7 @@ int main() {
                     size_t k = 0;
                     while (k < NUM_INPUTS &&
                         // Stack is left unexhaustible?
-                        child->states[k].depth + op.depth_change + (MAX_LENGTH - n - 1) * max_depth_change <= 1 &&
+                        child->states[k].depth + op.depth_change + remaining * max_depth_change <= 1 &&
                         // Execution fails?
                         op.op(&child->states[k])) k++;
 
