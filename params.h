@@ -42,7 +42,6 @@ static std::vector OPS = {
         Op::binary("<", less),
         Op::binary("=", equal),
         Op::binary(">", greater),
-        Op::push("A", 10),
         Op::unary("H", unhalve),
         Op::binary("I", bit_and),
         Op::unary("J", square),
@@ -51,7 +50,6 @@ static std::vector OPS = {
         Op::tuck("O", 1),
         Op::binary("S", bit_xor),
         Op::binary("T", max),
-        Op::push("U", -1),
         Op("X", X, 0),
         Op("Y", Y, 0),
         Op::tuck("Z", 0),
@@ -114,10 +112,12 @@ static std::vector OPS = {
 
         Op("|d", depth, 1),
 
+        Op::push("A", 10),
+        Op::push("U", -1),
         Op::push("VB", 0x100),
+        // Op::push("VM", 1000000),
         Op::push("Vk", 1000),
         // Op::push("Vm", 0x7ffffffff),
-        // Op::push("VM", 1000000),
         // Op::push("Vu", 0x100000000),
     };
 
