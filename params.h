@@ -5,7 +5,7 @@
 #include <string>
 #include "ops.h"
 
-#define MAX_LENGTH 8
+#define MAX_LENGTH 6
 
 // Set to 0 for automatic worst-case
 #define MAX_STACK 0
@@ -85,8 +85,8 @@ static std::vector OPS = {
         // Op::unary(":P", next_prime),
         Op::binary(":[", unset_bit),
         Op::binary(":]", set_bit),
-        Op::ternary(":b", between),
-        Op::ternary(":c", clamp),
+        // Op::ternary(":b", between),
+        // Op::ternary(":c", clamp),
         Op::unary(":g", low_bit),
         Op::binary(":m", next_multiple),
         // Op::unary(":p", last_prime),

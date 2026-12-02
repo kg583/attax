@@ -59,11 +59,13 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
 
 int main() {
     std::vector<Op> OPCODES[MAX_LENGTH + 1];
+    int8_t max_depth_change = 0;
 
     // Build ops
     for (const Op &op : OPS) {
         if (LENGTH <= MAX_LENGTH) {
             OPCODES[LENGTH].push_back(op);
+            if (op.depth_change < max_depth_change) max_depth_change = op.depth_change;
         }
     }
 
@@ -124,10 +126,13 @@ int main() {
 
                     // Execute op
                     size_t k = 0;
-                    while (k < NUM_INPUTS && op.op(&child->states[k])) {
-                        k++;
-                    }
-                    // Reject the candidate if execution fails on any input
+                    while (k < NUM_INPUTS &&
+                        // Stack is left unexhaustible?
+                        child->states[k].depth + op.depth_change + (MAX_LENGTH - n - 1) * max_depth_change <= 1 &&
+                        // Execution fails?
+                        op.op(&child->states[k])) k++;
+
+                    // Reject the candidate
                     if (k < NUM_INPUTS) {
                         continue;
                     }
@@ -138,9 +143,7 @@ int main() {
                     }
 
                     // Already seen
-                    if (!seen.insert(child->states).second) {
-                        continue;
-                    }
+                    if (!seen.insert(child->states).second) continue;
 
                     // Add the child to its cache level
                     cache[n].push_back(std::move(child));
