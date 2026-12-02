@@ -8,7 +8,7 @@
 #define MAX_LENGTH 8
 
 // Set to 0 for automatic worst-case
-#define MAX_STACK 100
+#define MAX_STACK 0
 // Worst case is "cbbb..."
 #if MAX_STACK == 0 || MAX_STACK > 2 * MAX_LENGTH
     #undef MAX_STACK
@@ -16,15 +16,15 @@
 #endif
 
 // Int literals from 0..MAX_LITERAL inclusive
-#define MAX_LITERAL 99
+#define MAX_LITERAL 9
 
 
 static constexpr int64_t inputs[] = {
-    'I', 'V', 'X', 'L', 'C', 'D', 'M'
+    1, 2, 3, 4
 };
 
 static constexpr int64_t targets[] = {
-    1, 5, 10, 50, 100, 500, 1000
+    31, 242, 1023, 3124
 };
 
 inline bool match_output(const int64_t actual, const int64_t target) {
@@ -72,7 +72,7 @@ static std::unordered_map<std::string, std::function<bool(State*)>> OPS = {
         {":+", unary(sign)},
         {":-", binary(abs_diff)},
         {":/", binary(multiplicity)},
-        {":!", unary(popcount)},
+        {":1", unary(popcount)},
         {":2", unary(floor_log_2)},
         {"::", binary(toggle_bit)},
         {":@", binary(get_bit)},
@@ -117,7 +117,7 @@ static std::unordered_map<std::string, std::function<bool(State*)>> OPS = {
         {"Vk", push(1000)},
         // {"Vm", push(0x7ffffffff)},
         // {"VM", push(1000000)},
-        // {"Vu", push(0x100000000)}
+        // {"Vu", push(0x100000000)},
     };
 
 
