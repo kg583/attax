@@ -1,7 +1,6 @@
 #ifndef STATE_H
 #define STATE_H
 
-#include <stdint.h>
 #include <string.h>
 #include <functional>
 #include <memory>
@@ -54,19 +53,12 @@ public:
 };
 
 
-typedef struct {
-    char name[8];
-    std::function<bool(State*)> op;
-    bool is_number;
-} Op;
-
-
 class Node {
 
 public:
     std::array<State, NUM_INPUTS> states;
     const Node *parent = nullptr;
-    Op op;
+    const Op *op = nullptr;
 
     [[nodiscard]]
     bool matches_targets() const {

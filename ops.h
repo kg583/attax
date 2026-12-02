@@ -1,8 +1,8 @@
 #ifndef DEFS_H
 #define DEFS_H
 
-#include <stdint.h>
 #include <functional>
+#include <string>
 
 
 bool add(int64_t a, int64_t b, int64_t &result);
@@ -77,6 +77,23 @@ bool catalan_mod(int64_t a, int64_t m, int64_t &result);
 
 
 class State;
+std::function<bool(State*)> push(int64_t);
+
+class Op {
+public:
+    const std::string name;
+    const std::function<bool(State*)> op;
+    const int8_t depth_change = 0;
+    const bool is_numeric = false;
+
+    static Op push(const std::string&, int64_t, bool = false);
+    static Op tuck(const std::string&, int64_t);
+    static Op unary(const std::string&, bool(*)(int64_t, int64_t&));
+    static Op binary(const std::string&, bool(*)(int64_t, int64_t, int64_t&));
+    static Op ternary(const std::string&, bool(*)(int64_t, int64_t, int64_t, int64_t&));
+};
+
+
 bool alter_stack(State *state);
 bool both_copy(State *state);
 bool copy(State *state);
@@ -84,12 +101,6 @@ bool discard(State *state);
 bool next(State *state);
 bool under(State *state);
 bool swap(State *state);
-
-std::function<bool(State*)> push(int64_t);
-std::function<bool(State*)> tuck(int64_t);
-std::function<bool(State*)> unary(bool(*)(int64_t, int64_t&));
-std::function<bool(State*)> binary(bool(*)(int64_t, int64_t, int64_t&));
-std::function<bool(State*)> ternary(bool(*)(int64_t, int64_t, int64_t, int64_t&));
 
 bool X(State* state);
 bool Y(State* state);

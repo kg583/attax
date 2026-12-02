@@ -13,21 +13,17 @@
 #include "state.h"
 
 
-static bool print_node(const Node *parent, const Op &op) {
+static bool print_node(const Node *parent, const Op *op) {
     if (parent) {
         const bool was_number = print_node(parent->parent, parent->op);
-        if (strcmp(op.name, "10") == 0) {
-            putchar('A');
-            return false;
-        }
-
-        if (was_number && op.is_number &&
+        if (was_number && op->is_numeric &&
             // 1 0 has no space between them
-            (strcmp(parent->op.name, "1") != 0 || strcmp(op.name, "0") != 0)) {
+            (parent->op->name != "1" || op->name != "0")) {
             putchar(' ');
         }
-        fputs(op.name, stdout);
-        return op.is_number;
+
+        fputs(op->name.c_str(), stdout);
+        return op->is_numeric;
     }
     return false;
 }
@@ -37,13 +33,11 @@ static bool print_node(const Node *parent, const Op &op) {
 static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
     for (int op_length = 1; op_length <= MAX_LENGTH; op_length++) {
         std::vector<Op> &ops = opcodes[op_length];
-        // Assumes that the output isn't a constant like [1, 1, 1, 1] etc.
-        std::erase_if(ops, [](const Op &op) {
-            return op.is_number;
-        });
 
         for (const auto &parent : (*cache)[MAX_LENGTH - op_length]) {
             for (const Op &op : ops) {
+                if (op.is_numeric) continue;
+
                 size_t k = 0;
                 for (; k < NUM_INPUTS; k++) {
                     State state = parent->states[k];
@@ -52,7 +46,7 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
                     }
                 }
                 if (k == NUM_INPUTS) {
-                    print_node(parent.get(), op);
+                    print_node(parent.get(), &op);
                     putchar('\n');
                 }
             }
@@ -60,19 +54,14 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
     }
 }
 
-#define LENGTH strlen(op.name)
+#define LENGTH op.name.length()
 
 
 int main() {
     std::vector<Op> OPCODES[MAX_LENGTH + 1];
 
     // Build ops
-    for (const auto & [fst, snd] : OPS) {
-        Op op;
-        strcpy(op.name, fst.c_str());
-        op.op = snd;
-        op.is_number = false;
-
+    for (const Op &op : OPS) {
         if (LENGTH <= MAX_LENGTH) {
             OPCODES[LENGTH].push_back(op);
         }
@@ -80,10 +69,14 @@ int main() {
 
     // Build int literals
     for (int64_t literal = 0; literal <= MAX_LITERAL; literal++) {
-        Op op;
-        strcpy(op.name, std::to_string(literal).c_str());
-        op.op = push(literal);
-        op.is_number = true;
+        if (literal == 10) continue;
+
+        Op op = {
+            .name = std::to_string(literal),
+            .op = push(literal),
+            .depth_change = 1,
+            .is_numeric = true
+        };
 
         if (LENGTH > MAX_LENGTH) break;
         OPCODES[LENGTH].push_back(op);
@@ -127,7 +120,7 @@ int main() {
                     // Initialise the child
                     child->states = parent->states;
                     child->parent = parent.get();
-                    child->op = op;
+                    child->op = &op;
 
                     // Execute op
                     size_t k = 0;
@@ -140,7 +133,7 @@ int main() {
                     }
 
                     if (child->matches_targets()) {
-                        print_node(parent.get(), op);
+                        print_node(parent.get(), &op);
                         putchar('\n');
                     }
 

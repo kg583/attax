@@ -28,7 +28,7 @@ Akin to pysearch, we generate all possible expressions of a given length, with r
 | **Op** | **Code**         | **Status** |   | **Op** | **Code**                | **Status** |
 |--------|------------------|------------|---|--------|-------------------------|------------|
 | `123` | `123`            | Done       |   | `\|%`  | `a b -> a // b a % b`   | Done       |
-| `A`   | `10`             | TODO       |   | `\|/`  | `a // b ** v_b(a)`      | Done       |
+| `A`   | `10`             | Done       |   | `\|/`  | `a // b ** v_b(a)`      | Done       |
 | `O`   | Tuck `1`         | Done       |   | `\|<`  | `a << b`                | Done       |
 | `U`   | `-1`             | Done       |   | `\|>`  | `a >> b`                | Done       |
 | `Z`   | Tuck `0`         | Done       |   | `\|1`  | `(-1) ** a`             | Done       |
