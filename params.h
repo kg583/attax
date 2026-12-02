@@ -5,15 +5,8 @@
 #include <string>
 #include "ops.h"
 
-#define MAX_LENGTH 6
 
-// Set to 0 for automatic worst-case
-#define MAX_STACK 0
-// Worst case is "cbbb..."
-#if MAX_STACK == 0 || MAX_STACK > 2 * MAX_LENGTH
-    #undef MAX_STACK
-    #define MAX_STACK (2 * MAX_LENGTH)
-#endif
+#define MAX_LENGTH 6
 
 // Int literals from 0..MAX_LITERAL inclusive
 #define MAX_LITERAL 9
@@ -130,6 +123,7 @@ static_assert(MAX_LITERAL <= INT64_MAX,
 static_assert(std::size(targets) == NUM_INPUTS,
               "Input array length doesn't match target array length");
 
+#define MAX_STACK (MAX_LENGTH + 1)
 #define NUM_OPS (std::size(OPS))
 
 
