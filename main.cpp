@@ -28,15 +28,14 @@ static bool print_node(const Node *parent, const Op *op) {
     return false;
 }
 
-static bool try_apply(const State &parent, const Op &op, int min_depth, int max_depth, State &child) {
-    const int depth = parent.depth + op.depth_change;
-    if (depth < min_depth || depth > max_depth) return false;
+static bool try_apply(const State &parent, const Op &op, const int min_depth, const int max_depth, State &child) {
+    if (const int depth = parent.depth + op.depth_change; depth < min_depth || depth > max_depth) return false;
 
     child = parent;
     return op.op(&child);
 }
 
-static bool extend_node(const Node &parent, const Op &op, int max_depth, Node &child) {
+static bool extend_node(const Node &parent, const Op &op, const int max_depth, Node &child) {
     for (size_t k = 0; k < NUM_INPUTS; k++) {
         if (!try_apply(parent.states[k], op, 0, max_depth, child.states[k])) return false;
     }

@@ -6,7 +6,7 @@
 #include "ops.h"
 
 
-#define MAX_LENGTH 6
+#define MAX_LENGTH 7
 
 // Int literals from 0..MAX_LITERAL inclusive
 #define MAX_LITERAL 9
@@ -17,7 +17,7 @@ static constexpr int64_t inputs[] = {
 };
 
 static constexpr int64_t targets[] = {
-    31, 242, 1023, 3124
+    4495, 2332880, 177910271, 5076503124
 };
 
 inline bool match_output(const int64_t actual, const int64_t target) {
@@ -93,13 +93,13 @@ static std::vector OPS = {
         Op::binary("|<", shift_left),
         Op::binary("|>", shift_right),
         Op::unary("|A", ten_power),
-        // Op::binary("|C", choose),
+        Op::binary("|C", choose),
         Op::unary("|F", factorial),
+        Op::binary("|N", int_nth_root),
         Op::unary("|a", abs_value),
         Op::unary("|e", is_even),
         Op::binary("|g", gcd),
         Op::binary("|l", lcm),
-        Op::binary("|n", int_nth_root),
         Op::unary("|p", is_prime),
         Op::unary("|q", int_sqrt),
 

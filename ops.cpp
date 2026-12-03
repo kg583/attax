@@ -37,7 +37,8 @@ bool mod(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool pow_floor(const int64_t a, const int64_t b, int64_t &result) {
-    if (int64_t check; int_nth_root(INT64_MAX, b, check) && a > check) return false;
+    // Conservative check
+    if (int64_t check; int_nth_root(INT64_MAX / 2, b, check) && std::abs(a) > check) return false;
     return pow_mod(a, b, 0, result);
 }
 
@@ -145,7 +146,7 @@ bool shift_left(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool shift_right(const int64_t a, const int64_t b, int64_t &result) {
-    result = b <= 0 ? a * (1 << b) : a / (1 << -b);
+    result = b >= 0 ? a / (1 << b) : a * (1 << -b);
     return true;
 }
 
@@ -189,6 +190,7 @@ bool ten_power(const int64_t a, int64_t &result) {
 }
 
 bool choose(const int64_t a, const int64_t b, int64_t &result) {
+    if (1 <= b && b <= a && std::pow(static_cast<long double>(a) / b, b) > INT64_MAX) return false;
     return choose_mod(a, b, 0, result);
 }
 
@@ -212,8 +214,8 @@ bool lcm(const int64_t a, const int64_t b, int64_t &result) {
     return true;
 }
 
-bool int_nth_root(const int64_t a, const int64_t b, int64_t &result) {
-    if (b == 0) return false;
+bool int_nth_root(const int64_t a, int64_t b, int64_t &result) {
+    if (b < 1) b = 1;
     result = std::floor(std::pow(std::abs(a), 1 / static_cast<long double>(b)));
     return true;
 }
@@ -380,7 +382,7 @@ bool is_power(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool next_prime(int64_t a, int64_t &result) {
-    while (true) {
+    while (a < INT64_MAX) {
         int64_t prime;
         is_prime(a, prime);
 
@@ -390,10 +392,11 @@ bool next_prime(int64_t a, int64_t &result) {
         }
         a++;
     }
+    return false;
 }
 
 bool last_prime(int64_t a, int64_t &result) {
-    while (true) {
+    while (a > INT64_MIN) {
         int64_t prime;
         is_prime(a, prime);
 
@@ -403,6 +406,7 @@ bool last_prime(int64_t a, int64_t &result) {
         }
         a--;
     }
+    return false;
 }
 
 bool totient(int64_t a, int64_t &result) {
@@ -485,10 +489,12 @@ bool nth_fib_mod(int64_t a, const int64_t m, int64_t &result) {
     return true;
 }
 
-bool choose_mod(const int64_t a, const int64_t b, const int64_t m, int64_t &result) {
+bool choose_mod(const int64_t a, int64_t b, const int64_t m, int64_t &result) {
     if (a < 0 || b < 0 || b > a) {
         result = 0;
     } else {
+        if (b < a / 2) b = a - b;
+
         result = 1;
         for (int64_t j = 1; j <= a - b; j++) {
             result = result * (b + j) / j;
