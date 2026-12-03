@@ -73,14 +73,14 @@ static std::vector OPS = {
         Op::unary(":G", high_bit),
         Op(":J", square_two, 0),
         Op::binary(":N", is_power),
-        // Op::unary(":P", next_prime),
+        Op::unary(":P", next_prime),
         Op::binary(":[", unset_bit),
         Op::binary(":]", set_bit),
         // Op::ternary(":b", between),
         // Op::ternary(":c", clamp),
         Op::unary(":g", low_bit),
         Op::binary(":m", next_multiple),
-        // Op::unary(":p", last_prime),
+        Op::unary(":p", last_prime),
         // Op::unary(":t", totient),
         Op::unary(":~", set_interior),
 
@@ -89,7 +89,7 @@ static std::vector OPS = {
         Op::unary("|1", parity_sign),
         Op::unary("|2", two_power),
         Op::unary("|5", nth_fib),
-        // Op::unary("|6", nth_prime),
+        Op::unary("|6", nth_prime),
         Op::binary("|<", shift_left),
         Op::binary("|>", shift_right),
         Op::unary("|A", ten_power),
@@ -100,7 +100,7 @@ static std::vector OPS = {
         Op::binary("|g", gcd),
         Op::binary("|l", lcm),
         Op::binary("|n", int_nth_root),
-        // Op::unary("|p", is_prime),
+        Op::unary("|p", is_prime),
         Op::unary("|q", int_sqrt),
 
         Op("|d", depth, 1),
@@ -108,10 +108,10 @@ static std::vector OPS = {
         Op::push("A", 10),
         Op::push("U", -1),
         Op::push("VB", 0x100),
-        // Op::push("VM", 1000000),
+        Op::push("VM", 1000000),
         Op::push("Vk", 1000),
-        // Op::push("Vm", 0x7ffffffff),
-        // Op::push("Vu", 0x100000000),
+        Op::push("Vm", 0x7ffffffff),
+        Op::push("Vu", 0x100000000),
     };
 
 

@@ -170,15 +170,15 @@ bool nth_prime(int64_t a, int64_t &result) {
         return true;
     }
 
-    if (a < static_cast<int64_t>(N_PRIMES_10K)) {
-        result = PRIMES_10K[a];
+    if (a < static_cast<int64_t>(N_PRIMES_100K)) {
+        result = PRIMES_100K[a];
         return true;
     }
 
-    if (a > 300000) return false;
+    if (a > 50000) return false;
 
-    result = PRIME_10K;
-    for (; a > static_cast<int64_t>(N_PRIMES_10K); a--) {
+    result = PRIME_100K;
+    for (; a > static_cast<int64_t>(N_PRIMES_100K); a--) {
         next_prime(result + 2, result);
     }
     return true;
@@ -221,7 +221,7 @@ bool int_nth_root(const int64_t a, const int64_t b, int64_t &result) {
 bool is_prime(int64_t a, int64_t &result) {
     a = std::abs(a);
 
-    for (const int64_t p : PRIMES_10K) {
+    for (const int64_t p : PRIMES_100K) {
         if (a == p) {
             result = true;
             return true;
@@ -238,7 +238,7 @@ bool is_prime(int64_t a, int64_t &result) {
         }
     }
 
-    for (uint32_t d = PRIME_10K; d <= a / d; d += 2) {
+    for (uint32_t d = PRIME_100K; d <= a / d; d += 2) {
         if (a % d == 0) {
             result = false;
             return true;
