@@ -28,26 +28,45 @@ static bool print_node(const Node *parent, const Op *op) {
     return false;
 }
 
+static bool try_apply(const State &parent, const Op &op, int min_depth, int max_depth, State &child) {
+    const int depth = parent.depth + op.depth_change;
+    if (depth < min_depth || depth > max_depth) return false;
+
+    child = parent;
+    return op.op(&child);
+}
+
+static bool extend_node(const Node &parent, const Op &op, int max_depth, Node &child) {
+    for (size_t k = 0; k < NUM_INPUTS; k++) {
+        if (!try_apply(parent.states[k], op, 0, max_depth, child.states[k])) return false;
+    }
+
+    child.parent = &parent;
+    child.op = &op;
+    return true;
+}
+
+static bool matches_after_op(const Node &parent, const Op &op) {
+    if (op.is_numeric) return false;
+
+    State state;
+    for (size_t k = 0; k < NUM_INPUTS; k++) {
+        if (!try_apply(parent.states[k], op, 1, 1, state) || !state.matches_target(targets[k])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // Doesn't cache
 // Executes one input at a time and compares each output to the target
-static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
+static void search_final_level(const Cache *cache, const std::vector<Op> *opcodes) {
     for (int op_length = 1; op_length <= MAX_LENGTH; op_length++) {
-        std::vector<Op> &ops = opcodes[op_length];
+        const std::vector<Op> &ops = opcodes[op_length];
 
         for (const auto &parent : (*cache)[MAX_LENGTH - op_length]) {
             for (const Op &op : ops) {
-                if (op.is_numeric) continue;
-
-                size_t k = 0;
-                for (; k < NUM_INPUTS; k++) {
-                    State state = parent->states[k];
-                    if (state.depth + op.depth_change != 1
-                        || !op.op(&state)
-                        || !state.matches_target(targets[k])) {
-                        break;
-                    }
-                }
-                if (k == NUM_INPUTS) {
+                if (matches_after_op(*parent, op)) {
                     print_node(parent.get(), &op);
                     putchar('\n');
                 }
@@ -111,6 +130,8 @@ int main() {
     // to avoid having to allocate nodes that aren't used
     std::unique_ptr<Node> child;
     for (int n = 1; n < MAX_LENGTH; n++) {
+        // Largest depth that can still be reduced to one in the remaining characters
+        const int max_depth = 1 - (MAX_LENGTH - n) * max_depth_change;
         for (int op_length = 1; op_length <= n; op_length++) {
             const std::vector<Op> &ops = OPCODES[op_length];
             if (ops.empty()) continue;
@@ -121,23 +142,7 @@ int main() {
                         child = std::make_unique<Node>();
                     }
 
-                    // Initialise the child
-                    child->states = parent->states;
-                    child->parent = parent.get();
-                    child->op = &op;
-
-                    // Execute op
-                    size_t k = 0;
-                    while (k < NUM_INPUTS &&
-                        // Stack is left unexhaustible?
-                        child->states[k].depth + op.depth_change + (MAX_LENGTH - n) * max_depth_change <= 1 &&
-                        // Execution fails?
-                        op.op(&child->states[k])) k++;
-
-                    // Reject the candidate
-                    if (k < NUM_INPUTS) {
-                        continue;
-                    }
+                    if (!extend_node(*parent, op, max_depth, *child)) continue;
 
                     if (child->matches_targets()) {
                         print_node(parent.get(), &op);
