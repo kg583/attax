@@ -10,6 +10,7 @@
 
 #include "ops.h"
 #include "params.h"
+#include "primes.h"
 #include "state.h"
 
 
@@ -102,6 +103,13 @@ int main() {
 
         if (LENGTH > MAX_LENGTH) break;
         OPCODES[LENGTH].push_back(op);
+    }
+
+    // Initialise primes
+    PRIMES_SET.reserve(std::size(PRIMES_100K) * 2);
+    PRIMES_VEC.reserve(std::size(PRIMES_100K) * 2);
+    for (int64_t p : PRIMES_100K) {
+        ADD_PRIME(p);
     }
 
     // Initialise root

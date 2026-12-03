@@ -1,6 +1,8 @@
 #ifndef PRIMES_H
 #define PRIMES_H
 
+#include <unordered_set>
+
 
 static constexpr int64_t PRIMES_100K[] = {
     2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107,
@@ -594,7 +596,13 @@ static constexpr int64_t PRIMES_100K[] = {
     99823, 99829, 99833, 99839, 99859, 99871, 99877, 99881, 99901, 99907, 99923, 99929, 99961, 99971, 99989, 99991,
 };
 
-static constexpr size_t N_PRIMES_100K = std::size(PRIMES_100K);
-static constexpr int64_t PRIME_100K = 100003;
+inline std::unordered_set<int64_t> PRIMES_SET = {};
+inline std::vector<int64_t> PRIMES_VEC = {};
+
+#define N_PRIMES PRIMES_VEC.size()
+#define PRIMES_BEGIN PRIMES_VEC.begin()
+#define PRIMES_END PRIMES_VEC.end()
+
+#define ADD_PRIME(p) PRIMES_SET.insert(p), PRIMES_VEC.push_back(p)
 
 #endif

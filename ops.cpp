@@ -1,6 +1,6 @@
+#include <algorithm>
 #include <cmath>
 #include <numeric>
-#include <stdlib.h>
 #include "ops.h"
 #include "primes.h"
 #include "state.h"
@@ -171,16 +171,17 @@ bool nth_prime(int64_t a, int64_t &result) {
         return true;
     }
 
-    if (a < static_cast<int64_t>(N_PRIMES_100K)) {
-        result = PRIMES_100K[a];
+    if (a < static_cast<int64_t>(N_PRIMES)) {
+        result = PRIMES_VEC[a];
         return true;
     }
 
-    if (a > 50000) return false;
+    if (a > 300000) return false;
 
-    result = PRIME_100K;
-    for (; a > static_cast<int64_t>(N_PRIMES_100K); a--) {
+    result = PRIMES_VEC.back();
+    for (; a >= static_cast<int64_t>(N_PRIMES); a--) {
         next_prime(result + 2, result);
+        ADD_PRIME(result);
     }
     return true;
 }
@@ -223,29 +224,31 @@ bool int_nth_root(const int64_t a, int64_t b, int64_t &result) {
 bool is_prime(int64_t a, int64_t &result) {
     a = std::abs(a);
 
-    for (const int64_t p : PRIMES_100K) {
-        if (a == p) {
-            result = true;
-            return true;
-        }
+    if (a <= PRIMES_VEC.back()) {
+        result = PRIMES_SET.contains(a);
+        return true;
+    }
 
+    for (const int64_t p : PRIMES_VEC) {
         if (a % p == 0) {
             result = false;
             return true;
         }
 
         if (p > a / p) {
-            result = true;
-            return true;
+            goto is_prime;
         }
     }
 
-    for (uint32_t d = PRIME_100K; d <= a / d; d += 2) {
+    for (uint64_t d = PRIMES_VEC.back() + 2; d <= a / d; d += 2) {
         if (a % d == 0) {
             result = false;
             return true;
         }
     }
+
+    is_prime:
+    PRIMES_SET.insert(a);
     result = true;
     return true;
 }
@@ -382,7 +385,20 @@ bool is_power(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool next_prime(int64_t a, int64_t &result) {
-    while (a < INT64_MAX) {
+    if (a < INT32_MIN || a > INT32_MAX) return false;
+
+    if (a < 0) {
+        last_prime(1 - a, result);
+        result = -result;
+        return true;
+    }
+
+    if (const auto it = std::ranges::lower_bound(PRIMES_VEC, a); it != PRIMES_END) {
+        result = *it;
+        return true;
+    }
+
+    while (a < INT32_MAX) {
         int64_t prime;
         is_prime(a, prime);
 
@@ -396,7 +412,22 @@ bool next_prime(int64_t a, int64_t &result) {
 }
 
 bool last_prime(int64_t a, int64_t &result) {
-    while (a > INT64_MIN) {
+    if (a < INT32_MIN || a > INT32_MAX) return false;
+
+    if (a < 0) {
+        next_prime(1 - a, result);
+        result = -result;
+        return true;
+    }
+
+    if (const auto it = std::ranges::lower_bound(PRIMES_VEC, a); it != PRIMES_BEGIN) {
+        result = *(it - 1);
+        return true;
+    }
+
+    while (a > INT32_MIN) {
+        a--;
+
         int64_t prime;
         is_prime(a, prime);
 
@@ -404,7 +435,6 @@ bool last_prime(int64_t a, int64_t &result) {
             result = a;
             return true;
         }
-        a--;
     }
     return false;
 }
