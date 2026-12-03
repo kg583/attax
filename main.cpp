@@ -41,7 +41,9 @@ static void search_final_level(const Cache *cache, std::vector<Op> *opcodes) {
                 size_t k = 0;
                 for (; k < NUM_INPUTS; k++) {
                     State state = parent->states[k];
-                    if (!op.op(&state) || !state.matches_target(targets[k])) {
+                    if (state.depth + op.depth_change != 1
+                        || op.op(&state)
+                        || !state.matches_target(targets[k])) {
                         break;
                     }
                 }

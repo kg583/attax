@@ -28,7 +28,7 @@ public:
 
     [[nodiscard]]
     bool matches_target(const int64_t target) const {
-        return depth > 0 && match_output(stack[depth - 1], target);
+        return depth == 1 && match_output(stack[depth - 1], target);
     }
 
     struct Hash {
