@@ -173,7 +173,9 @@ static void search_dfs(const Node &parent, const int remaining, const int min_op
     }
 
     // At the length limit do more optimisations
+    const int parent_depth = parent.states[0].depth;
     for (const Op &op : OPCODES[remaining][false]) {
+        if (parent_depth + op.depth_change != 1) continue;
         if (matches_after_op(parent, op)) {
             print_node(&parent, &op);
             putchar('\n');
