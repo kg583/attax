@@ -102,8 +102,8 @@ static void init() {
     }
 
     // Initialise exponentiation bounds
-    for (size_t i = 0; i < max_power_base.size(); ++i) {
-        int_nth_root(INT64_MAX / 2, static_cast<int64_t>(i) + 1, max_power_base[i]);
+    for (int64_t i = 0; i < MAX_POWER; ++i) {
+        int_nth_root(INT64_MAX, i + 1, MAX_POWER_BASE[i]);
     }
 
     // Initialise root

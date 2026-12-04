@@ -37,10 +37,8 @@ bool mod(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool pow_floor(const int64_t a, const int64_t b, int64_t &result) {
-    if (b < 1 || b > static_cast<int64_t>(max_power_base.size())) return false;
+    if (b > 0 && (b > MAX_POWER || std::abs(a) > MAX_POWER_BASE[b - 1])) return false;
 
-    const int64_t max_base = max_power_base[b - 1];
-    if (std::abs(a) > max_base) return false;
     return pow_mod(a, b, 0, result);
 }
 
@@ -502,25 +500,36 @@ bool totient(int64_t a, int64_t &result) {
 
 
 bool pow_mod(int64_t a, int64_t b, const int64_t m, int64_t &result) {
+    const int64_t t = m != 1 && m != -1;
+
     if (a == 0) {
         if (b < 0) return false;
-        if (b == 0) result = m != 1 && m != -1;
+        if (b == 0) result = t;
         if (b > 0) result = 0;
 
     } else {
         if (b < 0) {
             result = 0;
-        } else {
-            result = 1;
-            while (b) {
-                if (b & 1) {
-                    result *= a;
-                    if (m != 0) result %= m;
-                }
+            return true;
+        }
+        if (a == 1) {
+            result = t;
+            return true;
+        }
+        if (a == -1) {
+            result = a % 2 ? -t : t;
+            return true;
+        }
 
-                b >>= 1;
-                a *= a;
+        result = 1;
+        while (b) {
+            if (b & 1) {
+                result *= a;
+                if (m != 0) result %= m;
             }
+
+            b >>= 1;
+            a *= a;
         }
     }
 

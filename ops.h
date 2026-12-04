@@ -6,7 +6,8 @@
 #include <string>
 
 
-inline std::array<int64_t, 64> max_power_base{};
+#define MAX_POWER 63
+inline std::array<int64_t, MAX_POWER> MAX_POWER_BASE{};
 
 
 bool add(int64_t a, int64_t b, int64_t &result);
