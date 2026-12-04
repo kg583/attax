@@ -58,23 +58,6 @@ static bool matches_after_op(const Node &parent, const Op &op) {
     return true;
 }
 
-// Doesn't cache
-// Executes one input at a time and compares each output to the target
-static void search_final_level(const Cache *cache, const std::vector<Op> *opcodes) {
-    for (int op_length = 1; op_length <= MAX_LENGTH; op_length++) {
-        const std::vector<Op> &ops = opcodes[op_length];
-
-        for (const auto &parent : (*cache)[MAX_LENGTH - op_length]) {
-            for (const Op &op : ops) {
-                if (matches_after_op(*parent, op)) {
-                    print_node(parent.get(), &op);
-                    putchar('\n');
-                }
-            }
-        }
-    }
-}
-
 #define LENGTH op.name.length()
 
 static std::vector<Op> OPCODES[MAX_LENGTH + 1];
@@ -82,6 +65,31 @@ static int8_t max_depth_change = 0;
 
 static std::unordered_set<std::array<State, NUM_INPUTS>, State::Hash> seen;
 static Cache cache;
+
+static void search_dfs(const Node &parent, const int remaining, const int min_op_length) {
+    Node child;
+    for (int op_length = min_op_length; op_length < remaining; op_length++) {
+        const int next_remaining = remaining - op_length;
+        const int max_depth = 1 - next_remaining * max_depth_change;
+        for (const Op &op : OPCODES[op_length]) {
+            if (!extend_node(parent, op, max_depth, child)) continue;
+
+            if (child.matches_targets()) {
+                print_node(&parent, &op);
+                putchar('\n');
+            }
+            search_dfs(child, next_remaining, 1);
+        }
+    }
+
+    // At the length limit do more optimisations
+    for (const Op &op : OPCODES[remaining]) {
+        if (matches_after_op(parent, op)) {
+            print_node(&parent, &op);
+            putchar('\n');
+        }
+    }
+}
 
 static void init() {
     // Build ops
@@ -136,7 +144,7 @@ int main() {
     // Reuse the candidate until it is accepted into the cache
     // to avoid having to allocate nodes that aren't used
     std::unique_ptr<Node> child;
-    for (int n = 1; n < MAX_LENGTH; n++) {
+    for (int n = 1; n <= CACHE_LENGTH; n++) {
         // Largest depth that can still be reduced to one in the remaining characters
         const int max_depth = 1 - (MAX_LENGTH - n) * max_depth_change;
         for (int op_length = 1; op_length <= n; op_length++) {
@@ -168,8 +176,19 @@ int main() {
         printf("Length %d done (%zu expressions)\n", n, cache[n].size());
     }
 
-    search_final_level(&cache, OPCODES);
-    printf("Length %d done\n", MAX_LENGTH);
+    for (int n = CACHE_LENGTH; n >= 0; n--) {
+        // Start dfs with the opcode length that first crosses the cache cutoff
+        const int min_op_length = CACHE_LENGTH - n + 1;
+        for (const auto &parent : cache[n]) {
+            search_dfs(*parent, MAX_LENGTH - n, min_op_length);
+        }
+    }
+    const int first_dfs_length = CACHE_LENGTH + 1;
+    if (first_dfs_length < MAX_LENGTH) {
+        printf("Length %d-%d done\n", first_dfs_length, MAX_LENGTH);
+    } else {
+        printf("Length %d done\n", MAX_LENGTH);
+    }
 
     return EXIT_SUCCESS;
 }

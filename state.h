@@ -73,7 +73,7 @@ public:
 };
 
 
-typedef std::array<std::vector<std::unique_ptr<Node>>, MAX_LENGTH> Cache;
+typedef std::array<std::vector<std::unique_ptr<Node>>, CACHE_LENGTH + 1> Cache;
 
 
 #endif

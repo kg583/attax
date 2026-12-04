@@ -8,6 +8,9 @@
 
 #define MAX_LENGTH 7
 
+// Cache prefixes up to this length before switching to dfs
+#define MAX_CACHE_LENGTH 5
+
 // Int literals from 0..MAX_LITERAL inclusive
 #define MAX_LITERAL 9
 
@@ -120,6 +123,7 @@ static std::vector OPS = {
 
 
 static_assert(MAX_LENGTH >= 1, "MAX_LENGTH must be at least 1");
+static_assert(MAX_CACHE_LENGTH >= 0, "MAX_CACHE_LENGTH must be non-negative");
 static_assert(MAX_LITERAL <= INT64_MAX,
     "MAX_LITERAL > INT64_MAX, this is not allowed as the calculations use int64_t");
 
@@ -129,6 +133,8 @@ static_assert(std::size(targets) == NUM_INPUTS,
 
 #define MAX_STACK (MAX_LENGTH + 1)
 #define NUM_OPS (std::size(OPS))
+// The final length doesn't need caching and can do execs one at a time and compare to output
+#define CACHE_LENGTH (MAX_CACHE_LENGTH < MAX_LENGTH ? MAX_CACHE_LENGTH : MAX_LENGTH - 1)
 
 
 #endif
