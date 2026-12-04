@@ -77,11 +77,13 @@ static void search_final_level(const Cache *cache, const std::vector<Op> *opcode
 
 #define LENGTH op.name.length()
 
+static std::vector<Op> OPCODES[MAX_LENGTH + 1];
+static int8_t max_depth_change = 0;
 
-int main() {
-    std::vector<Op> OPCODES[MAX_LENGTH + 1];
-    int8_t max_depth_change = 0;
+static std::unordered_set<std::array<State, NUM_INPUTS>, State::Hash> seen;
+static Cache cache;
 
+static void init() {
     // Build ops
     for (const Op &op : OPS) {
         if (LENGTH <= MAX_LENGTH) {
@@ -114,24 +116,22 @@ int main() {
 
     // Initialise root
     Node *root = new Node();
-    if (!root) {
-        return EXIT_FAILURE;
-    }
-
-    // Initialise root state
     for (size_t i = 0; i < NUM_INPUTS; i++) {
         root->states[i].depth = 1;
         root->states[i].stack[0] = inputs[i];
     }
 
+    // Initialise hashset
+    seen.insert(root->states);
+
     // Initialise cache
-    Cache cache;
     cache[0].reserve(1);
     cache[0].emplace_back(root);
+}
 
-    // Initialise hashset
-    std::unordered_set<std::array<State, NUM_INPUTS>, State::Hash> seen;
-    seen.insert(root->states);
+
+int main() {
+    init();
 
     // Reuse the candidate until it is accepted into the cache
     // to avoid having to allocate nodes that aren't used
