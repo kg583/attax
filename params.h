@@ -81,7 +81,7 @@ static std::vector OPS = {
         Op::unary(":g", low_bit),
         Op::binary(":m", next_multiple),
         Op::unary(":p", last_prime),
-        // Op::unary(":t", totient),
+        Op::unary(":t", totient),
         Op::unary(":~", set_interior),
 
         Op("|%", divmod, 0),

@@ -124,6 +124,48 @@ bool equal(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 
+static int64_t pollard_rho(const int64_t a) {
+    int64_t x = 2;
+    int64_t y = 2;
+    int64_t d;
+
+    is_prime(a, d);
+    if (d) return a;
+
+    d = 1;
+    for (int64_t b = 1; b <= a; b++) {
+        auto g = [a, b](const int64_t n){return (n * n + b) % a;};
+
+        while (d == 1) {
+            x = g(x);
+            y = g(g(y));
+            d = std::gcd(std::abs(x - y), a);
+        }
+
+        if (d < a) return d;
+    }
+
+    return a;
+}
+
+static bool miller_rabin(const int64_t a) {
+    int64_t d = a / ((a - 1) & (1 - a));
+
+    int64_t y;
+    for (const int64_t x : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}) {
+        pow_mod(x, d, a, y);
+        while (d < a) {
+            if (y == a - 1) return true;
+            y = y * y % a;
+            d *= 2;
+        }
+
+        if (y == 1) return true;
+    }
+
+    return false;
+}
+
 bool div_all(int64_t a, int64_t b, int64_t &result) {
     b = std::abs(b);
 
@@ -240,11 +282,9 @@ bool is_prime(int64_t a, int64_t &result) {
         }
     }
 
-    for (uint64_t d = PRIMES_VEC.back() + 2; d <= a / d; d += 2) {
-        if (a % d == 0) {
-            result = false;
-            return true;
-        }
+    if (!miller_rabin(a)) {
+        result = false;
+        return true;
     }
 
     is_prime:
@@ -440,27 +480,22 @@ bool last_prime(int64_t a, int64_t &result) {
 }
 
 bool totient(int64_t a, int64_t &result) {
+    if (a == 0) return false;
+
     a = std::abs(a);
-    int64_t t = 1;
-    uint8_t i = 0;
+    result = 1;
 
     while (a > 1) {
-        int64_t p;
-        nth_prime(i, p);
+        const int64_t p = pollard_rho(a);
+        result *= p - 1;
+        a /= p;
 
-        if (a % p == 0) {
-            t *= p - 1;
+        while (a % p == 0) {
+            result *= p;
             a /= p;
-
-            while (a % p == 0) {
-                t *= p;
-                a /= p;
-            }
         }
-        i++;
     }
 
-    result = t;
     return true;
 }
 
