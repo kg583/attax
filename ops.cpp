@@ -124,15 +124,48 @@ bool equal(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 
-static int64_t pollard_rho(const int64_t a) {
+static bool miller_rabin(const int64_t a) {
+    int64_t d = a / ((a - 1) & (1 - a));
+
+    int64_t y;
+    for (const int64_t x : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}) {
+        pow_mod(x, d, a, y);
+        if (y == 1) return true;
+
+        while (d < a) {
+            if (y == a - 1) return true;
+            y = y * y % a;
+            d *= 2;
+        }
+    }
+
+    return false;
+}
+
+static int64_t prime_factor(int64_t a) {
     int64_t x = 2;
     int64_t y = 2;
-    int64_t d;
+    int64_t d = 1;
 
-    is_prime(a, d);
-    if (d) return a;
+    // Trivial primes
+    if (PRIMES_SET.contains(a)) return a;
 
-    d = 1;
+    for (const int64_t p : PRIMES_VEC) {
+        if (a % p == 0) {
+            return p;
+        }
+
+        if (p > a / p) {
+            goto is_prime;
+        }
+    }
+
+    // Miller-Rabin primality
+    if (miller_rabin(a)) {
+        goto is_prime;
+    }
+
+    // Pollard rho
     for (int64_t b = 1; b <= a; b++) {
         auto g = [a, b](const int64_t n){return (n * n + b) % a;};
 
@@ -142,29 +175,18 @@ static int64_t pollard_rho(const int64_t a) {
             d = std::gcd(std::abs(x - y), a);
         }
 
-        if (d < a) return d;
+        if (d < a) return prime_factor(d);
     }
 
+    is_prime:
+    PRIMES_SET.insert(a);
     return a;
 }
 
-static bool miller_rabin(const int64_t a) {
-    int64_t d = a / ((a - 1) & (1 - a));
-
-    int64_t y;
-    for (const int64_t x : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}) {
-        pow_mod(x, d, a, y);
-        while (d < a) {
-            if (y == a - 1) return true;
-            y = y * y % a;
-            d *= 2;
-        }
-
-        if (y == 1) return true;
-    }
-
-    return false;
+static bool primality(const int64_t a) {
+    return prime_factor(a) == a;
 }
+
 
 bool div_all(int64_t a, int64_t b, int64_t &result) {
     b = std::abs(b);
@@ -268,30 +290,7 @@ bool is_prime(int64_t a, int64_t &result) {
     a = std::abs(a);
     if (a > MAX_FACTOR) return false;
 
-    if (a <= PRIMES_VEC.back()) {
-        result = PRIMES_SET.contains(a);
-        return true;
-    }
-
-    for (const int64_t p : PRIMES_VEC) {
-        if (a % p == 0) {
-            result = false;
-            return true;
-        }
-
-        if (p > a / p) {
-            goto is_prime;
-        }
-    }
-
-    if (!miller_rabin(a)) {
-        result = false;
-        return true;
-    }
-
-    is_prime:
-    PRIMES_SET.insert(a);
-    result = true;
+    result = prime_factor(a) == a;
     return true;
 }
 
@@ -440,15 +439,13 @@ bool next_prime(int64_t a, int64_t &result) {
         return true;
     }
 
+    a += ~a%2;
     while (a < MAX_FACTOR) {
-        int64_t prime;
-        is_prime(a, prime);
-
-        if (prime) {
+        if (primality(a)) {
             result = a;
             return true;
         }
-        a++;
+        a += 2;
     }
     return false;
 }
@@ -462,23 +459,22 @@ bool last_prime(int64_t a, int64_t &result) {
         return true;
     }
 
-    if (const auto it = std::ranges::lower_bound(PRIMES_VEC, a); it != PRIMES_BEGIN) {
-        result = *(it - 1);
+    if (a <= 2) {
+        result = -2;
         return true;
     }
 
-    while (a > -MAX_FACTOR) {
-        a--;
-
-        int64_t prime;
-        is_prime(a, prime);
-
-        if (prime) {
+    a += ~a%2;
+    while (a > PRIMES_VEC.back()) {
+        a -= 2;
+        if (primality(a)) {
             result = a;
             return true;
         }
     }
-    return false;
+
+    result = *(std::ranges::lower_bound(PRIMES_VEC, a) - 1);
+    return true;
 }
 
 bool totient(int64_t a, int64_t &result) {
@@ -489,7 +485,7 @@ bool totient(int64_t a, int64_t &result) {
 
     result = 1;
     while (a > 1) {
-        const int64_t p = pollard_rho(a);
+        const int64_t p = prime_factor(a);
         result *= p - 1;
         a /= p;
 
