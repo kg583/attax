@@ -1,8 +1,12 @@
 #ifndef DEFS_H
 #define DEFS_H
 
+#include <array>
 #include <functional>
 #include <string>
+
+
+inline std::array<int64_t, 64> max_power_base{};
 
 
 bool add(int64_t a, int64_t b, int64_t &result);

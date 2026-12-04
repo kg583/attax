@@ -101,6 +101,11 @@ static void init() {
         ADD_PRIME(p);
     }
 
+    // Initialise exponentiation bounds
+    for (size_t i = 0; i < max_power_base.size(); ++i) {
+        int_nth_root(INT64_MAX / 2, static_cast<int64_t>(i) + 1, max_power_base[i]);
+    }
+
     // Initialise root
     Node *root = new Node();
     for (size_t i = 0; i < NUM_INPUTS; i++) {

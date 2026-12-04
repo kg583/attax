@@ -37,8 +37,10 @@ bool mod(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool pow_floor(const int64_t a, const int64_t b, int64_t &result) {
-    // Conservative check
-    if (int64_t check; int_nth_root(INT64_MAX / 2, b, check) && std::abs(a) > check) return false;
+    if (b < 1 || b > static_cast<int64_t>(max_power_base.size())) return false;
+
+    const int64_t max_base = max_power_base[b - 1];
+    if (std::abs(a) > max_base) return false;
     return pow_mod(a, b, 0, result);
 }
 
