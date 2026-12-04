@@ -109,6 +109,8 @@ bool y(State* state);
 
 bool depth(State* state);
 
+bool push_one_zero(State *state);
+
 bool divmod(State *state);
 bool square_two(State *state);
 

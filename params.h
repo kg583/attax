@@ -12,6 +12,7 @@
 #define MAX_CACHE_LENGTH 5
 
 // Int literals from 0..MAX_LITERAL inclusive
+// except 10 ("A" op pushes ten)
 #define MAX_LITERAL 9
 
 // Prime factorization will not be attempted on values above MAX_FACTOR
@@ -112,6 +113,7 @@ static std::vector OPS = {
 
         Op("|d", depth, 1),
 
+        Op("10", push_one_zero, 2, true),
         Op::push("A", 10),
         Op::push("U", -1),
         Op::push("VB", 0x100),

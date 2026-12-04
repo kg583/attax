@@ -783,6 +783,14 @@ bool depth(State* state) {
     return push(state->depth)(state);
 }
 
+bool push_one_zero(State *state) {
+    if (DEPTH + 2 > MAX_STACK) return false;
+
+    STACK[DEPTH] = 1;
+    STACK[DEPTH + 1] = 0;
+    DEPTH += 2;
+    return true;
+}
 
 bool divmod(State *state) {
     if (DEPTH < 2) return false;

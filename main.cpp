@@ -17,9 +17,7 @@
 static bool print_node(const Node *parent, const Op *op) {
     if (parent) {
         const bool was_number = print_node(parent->parent, parent->op);
-        if (was_number && op->is_numeric &&
-            // 1 0 has no space between them
-            (parent->op->name != "1" || op->name != "0")) {
+        if (was_number && op->is_numeric) {
             putchar(' ');
         }
 
@@ -47,8 +45,6 @@ static bool extend_node(const Node &parent, const Op &op, const int max_depth, N
 }
 
 static bool matches_after_op(const Node &parent, const Op &op) {
-    if (op.is_numeric) return false;
-
     State state;
     for (size_t k = 0; k < NUM_INPUTS; k++) {
         if (!try_apply(parent.states[k], op, 1, 1, state) || !state.matches_target(targets[k])) {
@@ -60,48 +56,31 @@ static bool matches_after_op(const Node &parent, const Op &op) {
 
 #define LENGTH op.name.length()
 
-static std::vector<Op> OPCODES[MAX_LENGTH + 1];
+// Indexed by name length and whether the opcode is numeric
+static std::vector<Op> OPCODES[MAX_LENGTH + 1][2];
 static int8_t max_depth_change = 0;
 
 static std::unordered_set<std::array<State, NUM_INPUTS>, State::Hash> seen;
 static Cache cache;
 
-static void search_dfs(const Node &parent, const int remaining, const int min_op_length) {
-    Node child;
-    for (int op_length = min_op_length; op_length < remaining; op_length++) {
-        const int next_remaining = remaining - op_length;
-        const int max_depth = 1 - next_remaining * max_depth_change;
-        for (const Op &op : OPCODES[op_length]) {
-            if (!extend_node(parent, op, max_depth, child)) continue;
-
-            if (child.matches_targets()) {
-                print_node(&parent, &op);
-                putchar('\n');
-            }
-            search_dfs(child, next_remaining, 1);
-        }
-    }
-
-    // At the length limit do more optimisations
-    for (const Op &op : OPCODES[remaining]) {
-        if (matches_after_op(parent, op)) {
-            print_node(&parent, &op);
-            putchar('\n');
-        }
-    }
+static const std::vector<Op> &opcodes_for(const Node &parent, const int length, const bool numeric) {
+    const bool needs_space = numeric && parent.op && parent.op->is_numeric;
+    return OPCODES[length - needs_space][numeric];
 }
+
 
 static void init() {
     // Build ops
     for (const Op &op : OPS) {
         if (LENGTH <= MAX_LENGTH) {
-            OPCODES[LENGTH].push_back(op);
+            OPCODES[LENGTH][op.is_numeric].push_back(op);
             if (op.depth_change < max_depth_change) max_depth_change = op.depth_change;
         }
     }
 
     // Build int literals
     for (int64_t literal = 0; literal <= MAX_LITERAL; literal++) {
+        // For "A"
         if (literal == 10) continue;
 
         Op op = {
@@ -112,7 +91,7 @@ static void init() {
         };
 
         if (LENGTH > MAX_LENGTH) break;
-        OPCODES[LENGTH].push_back(op);
+        OPCODES[LENGTH][true].push_back(op);
     }
 
     // Initialise primes
@@ -138,6 +117,65 @@ static void init() {
 }
 
 
+static void cache_level(const int n, const bool numeric, std::unique_ptr<Node> &child) {
+    // Largest depth that can still be reduced to one in the remaining characters
+    const int max_depth = 1 - (MAX_LENGTH - n) * max_depth_change;
+    for (int op_length = 1; op_length <= n; op_length++) {
+        // Skip if OPCODES is empty
+        if (OPCODES[op_length][numeric].empty() &&
+            (!numeric || OPCODES[op_length - 1][true].empty())) continue;
+
+        for (const auto &parent : cache[n - op_length]) {
+            for (const Op &op : opcodes_for(*parent, op_length, numeric)) {
+                if (!child) {
+                    child = std::make_unique<Node>();
+                }
+
+                if (!extend_node(*parent, op, max_depth, *child)) continue;
+
+                if (child->matches_targets()) {
+                    print_node(parent.get(), &op);
+                    putchar('\n');
+                }
+
+                // Already seen
+                if (!seen.insert(child->states).second) continue;
+
+                // Add the child to its cache level
+                cache[n].push_back(std::move(child));
+            }
+        }
+    }
+}
+
+
+static void search_dfs(const Node &parent, const int remaining, const int min_op_length) {
+    Node child;
+    for (int op_length = min_op_length; op_length < remaining; op_length++) {
+        const int next_remaining = remaining - op_length;
+        const int max_depth = 1 - next_remaining * max_depth_change;
+        for (const bool numeric : {false, true}) {
+            for (const Op &op : opcodes_for(parent, op_length, numeric)) {
+                if (!extend_node(parent, op, max_depth, child)) continue;
+
+                if (child.matches_targets()) {
+                    print_node(&parent, &op);
+                    putchar('\n');
+                }
+                search_dfs(child, next_remaining, 1);
+            }
+        }
+    }
+
+    // At the length limit do more optimisations
+    for (const Op &op : OPCODES[remaining][false]) {
+        if (matches_after_op(parent, op)) {
+            print_node(&parent, &op);
+            putchar('\n');
+        }
+    }
+}
+
 int main() {
     init();
 
@@ -145,34 +183,9 @@ int main() {
     // to avoid having to allocate nodes that aren't used
     std::unique_ptr<Node> child;
     for (int n = 1; n <= CACHE_LENGTH; n++) {
-        // Largest depth that can still be reduced to one in the remaining characters
-        const int max_depth = 1 - (MAX_LENGTH - n) * max_depth_change;
-        for (int op_length = 1; op_length <= n; op_length++) {
-            const std::vector<Op> &ops = OPCODES[op_length];
-            if (ops.empty()) continue;
-
-            for (const auto &parent : cache[n - op_length]) {
-                for (const Op &op : ops) {
-                    if (!child) {
-                        child = std::make_unique<Node>();
-                    }
-
-                    if (!extend_node(*parent, op, max_depth, *child)) continue;
-
-                    if (child->matches_targets()) {
-                        print_node(parent.get(), &op);
-                        putchar('\n');
-                    }
-
-                    // Already seen
-                    if (!seen.insert(child->states).second) continue;
-
-                    // Add the child to its cache level
-                    cache[n].push_back(std::move(child));
-                }
-            }
-        }
-
+        // Cache non-numeric endings first so they win equal length ties
+        cache_level(n, false, child);
+        cache_level(n, true, child);
         printf("Length %d done (%zu expressions)\n", n, cache[n].size());
     }
 
