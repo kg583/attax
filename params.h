@@ -11,6 +11,10 @@
 // Int literals from 0..MAX_LITERAL inclusive
 #define MAX_LITERAL 9
 
+// Prime factorization will not be attempted on values above MAX_FACTOR
+// Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
+#define MAX_FACTOR INT32_MAX
+
 
 static constexpr int64_t inputs[] = {
     1, 2, 3, 4

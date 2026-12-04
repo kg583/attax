@@ -218,11 +218,12 @@ bool nth_prime(int64_t a, int64_t &result) {
         return true;
     }
 
+    // Timeout on code.golf
     if (a > 300000) return false;
 
     result = PRIMES_VEC.back();
     for (; a >= static_cast<int64_t>(N_PRIMES); a--) {
-        next_prime(result + 2, result);
+        if (!next_prime(result + 2, result)) return false;
         ADD_PRIME(result);
     }
     return true;
@@ -265,6 +266,7 @@ bool int_nth_root(const int64_t a, int64_t b, int64_t &result) {
 
 bool is_prime(int64_t a, int64_t &result) {
     a = std::abs(a);
+    if (a > MAX_FACTOR) return false;
 
     if (a <= PRIMES_VEC.back()) {
         result = PRIMES_SET.contains(a);
@@ -425,7 +427,7 @@ bool is_power(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool next_prime(int64_t a, int64_t &result) {
-    if (a < INT32_MIN || a > INT32_MAX) return false;
+    if (a < -MAX_FACTOR || a > MAX_FACTOR) return false;
 
     if (a < 0) {
         last_prime(1 - a, result);
@@ -438,7 +440,7 @@ bool next_prime(int64_t a, int64_t &result) {
         return true;
     }
 
-    while (a < INT32_MAX) {
+    while (a < MAX_FACTOR) {
         int64_t prime;
         is_prime(a, prime);
 
@@ -452,7 +454,7 @@ bool next_prime(int64_t a, int64_t &result) {
 }
 
 bool last_prime(int64_t a, int64_t &result) {
-    if (a < INT32_MIN || a > INT32_MAX) return false;
+    if (a < -MAX_FACTOR || a > MAX_FACTOR) return false;
 
     if (a < 0) {
         next_prime(1 - a, result);
@@ -465,7 +467,7 @@ bool last_prime(int64_t a, int64_t &result) {
         return true;
     }
 
-    while (a > INT32_MIN) {
+    while (a > -MAX_FACTOR) {
         a--;
 
         int64_t prime;
@@ -483,8 +485,9 @@ bool totient(int64_t a, int64_t &result) {
     if (a == 0) return false;
 
     a = std::abs(a);
-    result = 1;
+    if (a > MAX_FACTOR) return false;
 
+    result = 1;
     while (a > 1) {
         const int64_t p = pollard_rho(a);
         result *= p - 1;
