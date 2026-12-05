@@ -34,7 +34,7 @@ static constexpr int64_t targets[] = {
 };
 ```
 
-Attax will give you all possible solutions up to your target length, so to reduce clutter and running time you can optionally limit your MAX_LENGTH. Since we know `|p` is a solution and it has a character length of 2, we can set the **MAX_LENGTH** to be 2.
+Attax will give you all possible solutions up to your target length, so to reduce clutter and running time you can optionally limit your **MAX_LENGTH**. Since we know `|p` is a solution and it has a character length of 2, we can set the **MAX_LENGTH** to be 2.
 
 ```cpp
 #define MAX_LENGTH 2
