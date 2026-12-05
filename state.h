@@ -70,6 +70,25 @@ public:
 
         return true;
     }
+
+    void cache_state_hash() {
+        state_hash = State::Hash{}(states);
+    }
+
+    struct Hash {
+        size_t operator()(const Node *node) const noexcept {
+            return node->state_hash;
+        }
+    };
+
+    struct Equal {
+        bool operator()(const Node *left, const Node *right) const noexcept {
+            return left->states == right->states;
+        }
+    };
+
+private:
+    size_t state_hash = 0;
 };
 
 

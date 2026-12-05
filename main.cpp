@@ -62,8 +62,8 @@ static std::vector<Op> OPCODES[MAX_LENGTH + 1][2];
 static std::vector<const Op *> FINAL_OPCODES[MAX_LENGTH + 1][MAX_STACK + 1];
 static int8_t max_depth_change = 0;
 
-static std::unordered_set<std::array<State, NUM_INPUTS>, State::Hash> seen;
 static Cache cache;
+static std::unordered_set<const Node *, Node::Hash, Node::Equal> seen;
 
 static const std::vector<Op> &opcodes_for(const Node &parent, const int length, const bool numeric) {
     const bool needs_space = numeric && parent.op && parent.op->is_numeric;
@@ -126,7 +126,8 @@ static void init() {
     }
 
     // Initialise hashset
-    seen.insert(root->states);
+    root->cache_state_hash();
+    seen.insert(root);
 
     // Initialise cache
     cache[0].reserve(1);
@@ -156,7 +157,8 @@ static void cache_level(const int n, const bool numeric, std::unique_ptr<Node> &
                 }
 
                 // Already seen
-                if (!seen.insert(child->states).second) continue;
+                child->cache_state_hash();
+                if (!seen.insert(child.get()).second) continue;
 
                 // Add the child to its cache level
                 cache[n].push_back(std::move(child));
