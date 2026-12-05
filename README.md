@@ -6,7 +6,7 @@ If you're not yet familiar with Stax, please play around with it in the online i
 
 ## Usage
 
-Edit the search parameters and inputs/targets in params.h and run with:
+Edit the search parameters and `inputs`/`targets` in `params.h` and run with:
 
 ```bash
 make run
@@ -16,7 +16,7 @@ make run
 
 Let's find a formula for checking if a number is prime. Let's say we are given an integer **x**, where 1 <= **x** <= 13, so it only needs to work for integer inputs in those bounds.
 
-If you are familiar with Stax, you would know that Stax has a primality test operator built-in:
+If you are familiar with Stax, you would know there's primality test operator built-in:
 
 ```Stax
 |p
@@ -53,7 +53,7 @@ Length 1 done (25 expressions)
 Length 2 done
 ```
 
-Nice it found it. Let's make it more interesting by disabling any prime-related operators. In params.h you can comment out any operators you don't want to search with.
+Nice, it found it. Let's make it more interesting by disabling any prime-related operators. In `params.h` you can comment out any operators you don't want to search with.
 
 ```cpp
         // Op::unary(":P", next_prime),
@@ -89,13 +89,17 @@ c#6I:+
 Length 6 done
 ```
 
+Tuning the enabled ops and **MAX_LITERAL** bound will enable further magic to be found, at the cost of runtime and memory for the expression cache.
+
 ## Search Procedure
 
 We search over Stax snippets which send some input vector **u** of values to an output vector **v**, not caring for what the snippet does to values not in **u**; Stax has bigints, bigrats, and good ol' floats, but we restrict to the case of integer vectors for now.
 
 ### Expressions
 
-Akin to pysearch, we generate all possible expressions of a given length, with result caching to prune formulas which are identical on the inputs, immediate failure on erroring or non-functional formulas, and some manual insight to prevent obvious redundancies. Since Stax uses postfix notation, expressions are simply sequences of stack operations (implemented as chains of node structs), which might push a value (`12`), operate on the top few values (`+`), or rearrange the stack (`a`). We also have two registers at our disposal, `X` & `Y`, and the input stack, which can act as a sort of register stack if the situation permits.
+Akin to pysearch, we generate all possible expressions of a given length, with result caching to prune formulas which are identical on the inputs, immediate failure on erroring, overflowing, or non-functional formulas, and some manual insight to prevent obvious redundancies. Expressions are also pruned if it is strictly impossible for the stack to collapse back down to a single value within the remaining bytes (ternary ops are disabled by default to improve this step).
+
+Since Stax uses postfix notation, expressions are simply sequences of stack operations (implemented as chains of node structs), which might push a value (`12`), operate on the top few values (`+`), or rearrange the stack (`a`). We also have two registers at our disposal, `X` & `Y`, as well as the input stack, which can act as a sort of register stack if the situation permits (but we do not make use of it).
 
 #### Int to Int Ops
 
@@ -141,7 +145,7 @@ Akin to pysearch, we generate all possible expressions of a given length, with r
 | `x`   | Push `X`         | Done       |   | `:N`   | Does `a == k ** b`?     | Done       |
 | `y`   | Push `Y`         | Done       |   | `:p`   | Largest prime `< a`     | Done       |
 |       |                  |            |   | `:P`   | Next prime `>= a`       | Done       |
-| `\|d` | Stack depth      | Done       |   | `:t`   | `totient(a)`            | Done       |
+| `\|d` | Push stack depth | Done       |   | `:t`   | `totient(a)`            | Done       |
 
 #### Int to Float Ops
 
