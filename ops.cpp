@@ -22,15 +22,14 @@ bool mul(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool div_floor(const int64_t a, const int64_t b, int64_t &result) {
-    // Infinity
-    if (b == 0) return false;
+    if (b == 0 || (a == INT64_MIN && b == -1)) return false;
 
     result = (a + (a < 0)) / b - (a < 0);
     return true;
 }
 
 bool mod(const int64_t a, const int64_t b, int64_t &result) {
-    if (b == 0) return false;
+    if (b == 0 || (a == INT64_MIN && b == -1)) return false;
 
     result = a % b;
     return true;
