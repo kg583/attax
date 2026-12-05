@@ -185,7 +185,7 @@ static int64_t prime_factor(int64_t a) {
 }
 
 static bool primality(const int64_t a) {
-    return prime_factor(a) == a;
+    return a > 1 && prime_factor(a) == a;
 }
 
 
@@ -291,7 +291,7 @@ bool is_prime(int64_t a, int64_t &result) {
     a = std::abs(a);
     if (a > MAX_FACTOR) return false;
 
-    result = prime_factor(a) == a;
+    result = primality(a);
     return true;
 }
 
