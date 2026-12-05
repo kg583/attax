@@ -4,16 +4,90 @@
 
 If you're not yet familiar with Stax, please play around with it in the online interpreter, and check out the docs and code.golf wiki for an introduction and tips.
 
-## Building and Running
+## Usage
 
-TODO: Explain further
-
-Edit params.h and run with (on linux):
+Edit the search parameters and inputs/targets in params.h and run with:
 
 ```bash
 make run
 ```
 
+## Example
+
+Let's find a formula for checking if a number is prime. Let's say we are given an integer **x**, where 1 <= **x** <= 13, so it only needs to work for integer inputs in those bounds.
+
+If you are familiar with Stax, you would know that Stax has a primality test operator built-in:
+
+```Stax
+|p
+```
+
+Let's see if attax can find this solution. First we need to set the inputs and targets in params.h:
+
+```cpp
+static constexpr int64_t inputs[] = {
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+};
+
+static constexpr int64_t targets[] = {
+    0, 1, 1, 0, 1, 0, 1, 0, 0,  0,  1,  0,  1
+};
+```
+
+Attax will give you all possible solutions up to your target length, so to reduce clutter and running time you can optionally limit your MAX_LENGTH. Since we know `|p` is a solution and it has a character length of 2, we can set the **MAX_LENGTH** to be 2.
+
+```cpp
+#define MAX_LENGTH 2
+
+// Cache prefixes up to this length before switching to dfs
+#define MAX_CACHE_LENGTH 2
+```
+
+The **MAX_CACHE_LENGTH** can be the same or less than the **MAX_LENGTH**. The higher **MAX_CACHE_LENGTH** is, the better. However, if you run out of memory, try reducing the **MAX_CACHE_LENGTH**.
+
+OK, let's run it with `make run`.
+```txt
+$ make run
+Length 1 done (25 expressions)
+|p
+Length 2 done
+```
+
+Nice it found it. Let's make it more interesting by disabling any prime-related operators. In params.h you can comment out any operators you don't want to search with.
+
+```cpp
+        // Op::unary(":P", next_prime),
+        ...
+        // Op::unary(":p", last_prime),
+        // Op::unary(":t", totient),
+        ...
+        // Op::unary("|6", nth_prime),
+        ...
+        // Op::unary("|p", is_prime),
+```
+
+Running it again at **MAX_LENGTH** 6, it finds a whole host of weird magic formulae:
+
+```txt
+$ make run
+Length 1 done (25 expressions)
+Length 2 done (539 expressions)
+Length 3 done (10817 expressions)
+Length 4 done (147345 expressions)
+Length 5 done (1206151 expressions)
+c#6I!!
+c#6IO<
+c#6IOt
+c#6IZ<
+c#7IO<
+c#6I0>
+c#6I1>
+c#6I1t
+c#7I1>
+c#7I2>
+c#6I:+
+Length 6 done
+```
 
 ## Search Procedure
 
