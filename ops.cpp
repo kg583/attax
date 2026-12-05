@@ -77,6 +77,8 @@ bool bit_xor(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool square(const int64_t a, int64_t &result) {
+    if (a > INT32_MAX || a <= INT32_MIN) return false;
+
     result = a * a;
     return true;
 }
