@@ -58,6 +58,8 @@ static bool matches_after_op(const Node &parent, const Op &op) {
 
 // Indexed by name length and whether the opcode is numeric
 static std::vector<Op> OPCODES[MAX_LENGTH + 1][2];
+// Indexed by name length and the stack depth required to finish at depth 1
+static std::vector<const Op *> FINAL_OPCODES[MAX_LENGTH + 1][MAX_STACK + 1];
 static int8_t max_depth_change = 0;
 
 static std::unordered_set<std::array<State, NUM_INPUTS>, State::Hash> seen;
@@ -92,6 +94,16 @@ static void init() {
 
         if (LENGTH > MAX_LENGTH) break;
         OPCODES[LENGTH][true].push_back(op);
+    }
+
+    // Build FINAL_OPCODES (for use in the last length)
+    for (int length = 1; length <= MAX_LENGTH; length++) {
+        for (const Op &op : OPCODES[length][false]) {
+            const int starting_depth = 1 - op.depth_change;
+            if (starting_depth >= 0 && starting_depth <= MAX_STACK) {
+                FINAL_OPCODES[length][starting_depth].push_back(&op);
+            }
+        }
     }
 
     // Initialise primes
@@ -173,11 +185,9 @@ static void search_dfs(const Node &parent, const int remaining, const int min_op
     }
 
     // At the length limit do more optimisations
-    const int parent_depth = parent.states[0].depth;
-    for (const Op &op : OPCODES[remaining][false]) {
-        if (parent_depth + op.depth_change != 1) continue;
-        if (matches_after_op(parent, op)) {
-            print_node(&parent, &op);
+    for (const Op *op : FINAL_OPCODES[remaining][parent.states[0].depth]) {
+        if (matches_after_op(parent, *op)) {
+            print_node(&parent, op);
             putchar('\n');
         }
     }
