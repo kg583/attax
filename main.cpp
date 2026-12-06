@@ -128,8 +128,17 @@ static void init() {
     // Initialise root
     Node *root = new Node();
     for (size_t i = 0; i < NUM_INPUTS; i++) {
-        root->states[i].depth = 1;
-        root->states[i].stack[0] = inputs[i];
+        State &state = root->states[i];
+        state.depth = 1;
+        state.stack[0] = inputs[i];
+        if (std::size(initial_x) != 0) {
+            state.x = initial_x[i];
+            state.x_init = true;
+        }
+        if (std::size(initial_y) != 0) {
+            state.y = initial_y[i];
+            state.y_init = true;
+        }
     }
 
     // Initialise hashset

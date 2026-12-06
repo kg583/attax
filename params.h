@@ -2,6 +2,7 @@
 #define PARAMS_H
 
 #include <stdint.h>
+#include <array>
 #include <string>
 #include "ops.h"
 
@@ -27,6 +28,11 @@ static constexpr int64_t inputs[] = {
 static constexpr int64_t targets[] = {
     4495, 2332880, 177910271, 5076503124
 };
+
+// Empty arrays leave the registers unset
+// Example: static constexpr int64_t initial_x[] = {1, 2, 3, 4};
+static constexpr std::array<int64_t, 0> initial_x = {};
+static constexpr std::array<int64_t, 0> initial_y = {};
 
 inline bool match_output(const int64_t actual, const int64_t target) {
     return actual == target;
@@ -132,6 +138,10 @@ static_assert(MAX_LITERAL <= INT64_MAX,
 #define NUM_INPUTS std::size(inputs)
 static_assert(std::size(targets) == NUM_INPUTS,
               "Input array length doesn't match target array length");
+static_assert(std::size(initial_x) == 0 || std::size(initial_x) == NUM_INPUTS,
+              "initial_x must be empty or have one value per input");
+static_assert(std::size(initial_y) == 0 || std::size(initial_y) == NUM_INPUTS,
+              "initial_y must be empty or have one value per input");
 
 #define MAX_STACK (MAX_LENGTH + 1)
 #define NUM_OPS (std::size(OPS))
