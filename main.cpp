@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <algorithm>
+#include <chrono>
 #include <memory>
 #include <unordered_set>
 #include <utility>
@@ -60,6 +61,8 @@ static bool matches_after_op(const Node &parent, const Op &op) {
 static std::vector<Op> OPCODES[MAX_LENGTH + 1][2];
 // Indexed by name length and the stack depth required to finish at depth 1
 static std::vector<const Op *> FINAL_OPCODES[MAX_LENGTH + 1][MAX_STACK + 1];
+
+static int8_t total_ops = 0;
 static int8_t max_depth_change = 0;
 
 static Cache cache;
@@ -76,6 +79,8 @@ static void init() {
     for (const Op &op : OPS) {
         if (LENGTH <= MAX_LENGTH) {
             OPCODES[LENGTH][op.is_numeric].push_back(op);
+            total_ops++;
+
             if (op.depth_change < max_depth_change) max_depth_change = op.depth_change;
         }
     }
@@ -93,6 +98,8 @@ static void init() {
         };
 
         if (LENGTH > MAX_LENGTH) break;
+
+        total_ops++;
         OPCODES[LENGTH][true].push_back(op);
     }
 
@@ -132,6 +139,17 @@ static void init() {
     // Initialise cache
     cache[0].reserve(1);
     cache[0].emplace_back(root);
+}
+
+static void print_init() {
+    printf("Mapping on %ld inputs provided.\n", NUM_INPUTS);
+    printf("Searching expressions up to length %d, caching up to length %d.\n", MAX_LENGTH, CACHE_LENGTH);
+    putchar('\n');
+
+    printf("%d ops enabled, including%s integer literals <= %d.\n",
+        total_ops, max_depth_change == -2 ? " ternaries and" : "", MAX_LITERAL);
+    printf("Factorization enabled for values <= %d.\n", MAX_FACTOR);
+    putchar('\n');
 }
 
 
@@ -196,16 +214,23 @@ static void search_dfs(const Node &parent, const int remaining, const int min_op
 }
 
 int main() {
+    using std::chrono::high_resolution_clock;
+
     init();
+    print_init();
 
     // Reuse the candidate until it is accepted into the cache
     // to avoid having to allocate nodes that aren't used
     std::unique_ptr<Node> child;
     for (int n = 1; n <= CACHE_LENGTH; n++) {
+        auto start = high_resolution_clock::now();
+
         // Cache non-numeric endings first so they win equal length ties
         cache_level(n, false, child);
         cache_level(n, true, child);
-        printf("Length %d done (%zu expressions)\n", n, cache[n].size());
+
+        std::chrono::duration<double, std::milli> duration = high_resolution_clock::now() - start;
+        printf("Length %d done in %.03fms\t\t(%zu expressions)\n", n, duration.count(), cache[n].size());
     }
 
     for (int n = CACHE_LENGTH; n >= 0; n--) {
@@ -215,9 +240,9 @@ int main() {
             search_dfs(*parent, MAX_LENGTH - n, min_op_length);
         }
     }
-    const int first_dfs_length = CACHE_LENGTH + 1;
-    if (first_dfs_length < MAX_LENGTH) {
-        printf("Length %d-%d done\n", first_dfs_length, MAX_LENGTH);
+
+    if constexpr (MIN_DFS < MAX_LENGTH) {
+        printf("Length %d-%d done\n", MIN_DFS, MAX_LENGTH);
     } else {
         printf("Length %d done\n", MAX_LENGTH);
     }

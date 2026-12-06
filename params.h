@@ -137,6 +137,7 @@ static_assert(std::size(targets) == NUM_INPUTS,
 #define NUM_OPS (std::size(OPS))
 // The final length doesn't need caching and can do execs one at a time and compare to output
 #define CACHE_LENGTH (MAX_CACHE_LENGTH < MAX_LENGTH ? MAX_CACHE_LENGTH : MAX_LENGTH - 1)
+#define MIN_DFS (CACHE_LENGTH + 1)
 
 
 #endif
