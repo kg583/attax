@@ -57,10 +57,10 @@ static bool matches_after_op(const Node &parent, const Op &op) {
 
 #define LENGTH op.name.length()
 
-// Indexed by name length and whether the opcode is numeric
-static std::vector<Op> OPCODES[MAX_LENGTH + 1][2];
+// Indexed by name length and whether the op is numeric
+static std::vector<Op> ALL_OPS[MAX_LENGTH + 1][2];
 // Indexed by name length and the stack depth required to finish at depth 1
-static std::vector<const Op *> FINAL_OPCODES[MAX_LENGTH + 1][MAX_STACK + 1];
+static std::vector<const Op *> FINAL_OPS[MAX_LENGTH + 1][MAX_STACK + 1];
 
 static int8_t total_ops = 0;
 static int8_t max_depth_change = 0;
@@ -68,9 +68,9 @@ static int8_t max_depth_change = 0;
 static Cache cache;
 static std::unordered_set<const Node *, Node::Hash, Node::Equal> seen;
 
-static const std::vector<Op> &opcodes_for(const Node &parent, const int length, const bool numeric) {
+static const std::vector<Op> &ops_for(const Node &parent, const int length, const bool numeric) {
     const bool needs_space = numeric && parent.op && parent.op->is_numeric;
-    return OPCODES[length - needs_space][numeric];
+    return ALL_OPS[length - needs_space][numeric];
 }
 
 
@@ -78,7 +78,7 @@ static void init() {
     // Build ops
     for (const Op &op : OPS) {
         if (LENGTH <= MAX_LENGTH) {
-            OPCODES[LENGTH][op.is_numeric].push_back(op);
+            ALL_OPS[LENGTH][op.is_numeric].push_back(op);
             total_ops++;
 
             if (op.depth_change < max_depth_change) max_depth_change = op.depth_change;
@@ -100,15 +100,14 @@ static void init() {
         if (LENGTH > MAX_LENGTH) break;
 
         total_ops++;
-        OPCODES[LENGTH][true].push_back(op);
+        ALL_OPS[LENGTH][true].push_back(op);
     }
 
-    // Build FINAL_OPCODES (for use in the last length)
+    // Build FINAL_OPS (for use in the last length)
     for (int length = 1; length <= MAX_LENGTH; length++) {
-        for (const Op &op : OPCODES[length][false]) {
-            const int starting_depth = 1 - op.depth_change;
-            if (starting_depth >= 0 && starting_depth <= MAX_STACK) {
-                FINAL_OPCODES[length][starting_depth].push_back(&op);
+        for (const Op &op : ALL_OPS[length][false]) {
+            if (const int starting_depth = 1 - op.depth_change; starting_depth >= 0 && starting_depth <= MAX_STACK) {
+                FINAL_OPS[length][starting_depth].push_back(&op);
             }
         }
     }
@@ -166,12 +165,12 @@ static void cache_level(const int n, const bool numeric, std::unique_ptr<Node> &
     // Largest depth that can still be reduced to one in the remaining characters
     const int max_depth = 1 - (MAX_LENGTH - n) * max_depth_change;
     for (int op_length = 1; op_length <= n; op_length++) {
-        // Skip if OPCODES is empty
-        if (OPCODES[op_length][numeric].empty() &&
-            (!numeric || OPCODES[op_length - 1][true].empty())) continue;
+        // Skip if ALL_OPS is empty
+        if (ALL_OPS[op_length][numeric].empty() &&
+            (!numeric || ALL_OPS[op_length - 1][true].empty())) continue;
 
         for (const auto &parent : cache[n - op_length]) {
-            for (const Op &op : opcodes_for(*parent, op_length, numeric)) {
+            for (const Op &op : ops_for(*parent, op_length, numeric)) {
                 if (!child) {
                     child = std::make_unique<Node>();
                 }
@@ -201,7 +200,7 @@ static void search_dfs(const Node &parent, const int remaining, const int min_op
         const int next_remaining = remaining - op_length;
         const int max_depth = 1 - next_remaining * max_depth_change;
         for (const bool numeric : {false, true}) {
-            for (const Op &op : opcodes_for(parent, op_length, numeric)) {
+            for (const Op &op : ops_for(parent, op_length, numeric)) {
                 if (!extend_node(parent, op, max_depth, child)) continue;
 
                 if (child.matches_targets()) {
@@ -214,7 +213,7 @@ static void search_dfs(const Node &parent, const int remaining, const int min_op
     }
 
     // At the length limit do more optimisations
-    for (const Op *op : FINAL_OPCODES[remaining][parent.states[0].depth]) {
+    for (const Op *op : FINAL_OPS[remaining][parent.states[0].depth]) {
         if (matches_after_op(parent, *op)) {
             print_node(&parent, op);
             putchar('\n');
@@ -238,12 +237,12 @@ int main() {
         cache_level(n, false, child);
         cache_level(n, true, child);
 
-        std::chrono::duration<double, std::milli> duration = high_resolution_clock::now() - start;
+        const std::chrono::duration<double, std::milli> duration = high_resolution_clock::now() - start;
         printf("Length %d done in %.03fms\t\t(%zu expressions)\n", n, duration.count(), cache[n].size());
     }
 
     for (int n = CACHE_LENGTH; n >= 0; n--) {
-        // Start dfs with the opcode length that first crosses the cache cutoff
+        // Start dfs with the op length that first crosses the cache cutoff
         const int min_op_length = CACHE_LENGTH - n + 1;
         for (const auto &parent : cache[n]) {
             search_dfs(*parent, MAX_LENGTH - n, min_op_length);
