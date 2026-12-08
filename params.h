@@ -138,9 +138,9 @@ static_assert(MAX_LITERAL <= INT64_MAX,
 #define NUM_INPUTS std::size(inputs)
 static_assert(std::size(targets) == NUM_INPUTS,
               "Input array length doesn't match target array length");
-static_assert(std::size(initial_x) == 0 || std::size(initial_x) == NUM_INPUTS,
+static_assert(initial_x.empty() || std::size(initial_x) == NUM_INPUTS,
               "initial_x must be empty or have one value per input");
-static_assert(std::size(initial_y) == 0 || std::size(initial_y) == NUM_INPUTS,
+static_assert(initial_y.empty() || std::size(initial_y) == NUM_INPUTS,
               "initial_y must be empty or have one value per input");
 
 #define MAX_STACK (MAX_LENGTH + 1)

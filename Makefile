@@ -6,8 +6,8 @@ TARGET = attax
 
 all: $(TARGET)
 
-$(TARGET): main.cpp ops.cpp params.h state.h
-	$(CXX) $(CXXFLAGS) main.cpp ops.cpp -o $(TARGET) -lm
+$(TARGET): main.cpp crammer.cpp ops.cpp params.h state.h
+	$(CXX) $(CXXFLAGS) main.cpp crammer.cpp ops.cpp -o $(TARGET) -lm
 
 clean:
 	$(RM) $(TARGET)
