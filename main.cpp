@@ -38,6 +38,10 @@ static bool try_apply(const State &parent, const Op &op, const int min_depth, co
 static bool extend_node(const Node &parent, const Op &op, const int max_depth, Node &child) {
     for (size_t k = 0; k < NUM_INPUTS; k++) {
         if (!try_apply(parent.states[k], op, 0, max_depth, child.states[k])) return false;
+
+        for (size_t j = 0; j < k; j++) {
+            if (targets[j] != targets[k] && child.states[j] == child.states[k]) return false;
+        }
     }
 
     child.parent = &parent;
@@ -62,7 +66,7 @@ static std::vector<Op> ALL_OPS[MAX_LENGTH + 1][2];
 // Indexed by name length and the stack depth required to finish at depth 1
 static std::vector<const Op *> FINAL_OPS[MAX_LENGTH + 1][MAX_STACK + 1];
 
-static int8_t total_ops = 0;
+static uint32_t total_ops = 0;
 static int8_t max_depth_change = 0;
 
 static Cache cache;
@@ -238,7 +242,7 @@ int main() {
         cache_level(n, true, child);
 
         const std::chrono::duration<double, std::milli> duration = high_resolution_clock::now() - start;
-        printf("Length %d done in %.03fms\t\t(%zu expressions)\n", n, duration.count(), cache[n].size());
+        printf("Length %d: %zu expressions searched in %.03fms\n", n, cache[n].size(), duration.count());
     }
 
     for (int n = CACHE_LENGTH; n >= 0; n--) {

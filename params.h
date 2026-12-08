@@ -7,14 +7,14 @@
 #include "ops.h"
 
 
-#define MAX_LENGTH 7
+#define MAX_LENGTH 8
 
 // Cache prefixes up to this length before switching to dfs
-#define MAX_CACHE_LENGTH 5
+#define MAX_CACHE_LENGTH 6
 
 // Int literals from 0..MAX_LITERAL inclusive
 // except 10 ("A" op pushes ten)
-#define MAX_LITERAL 9
+#define MAX_LITERAL 99
 
 // Prime factorization will not be attempted on values above MAX_FACTOR
 // Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
