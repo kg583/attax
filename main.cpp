@@ -111,6 +111,7 @@ static void init() {
     // Build FINAL_OPS (for use in the last length)
     for (int length = 1; length <= MAX_LENGTH; length++) {
         for (const Op &op : ALL_OPS[length][false]) {
+            if (op.name == "X" || op.name == "Y" || op.name == "x" || op.name == "y") continue;
             if (const int starting_depth = 1 - op.depth_change; starting_depth >= 0 && starting_depth <= MAX_STACK) {
                 FINAL_OPS[length][starting_depth].push_back(&op);
             }
