@@ -136,11 +136,9 @@ static void init() {
         state.stack[0] = inputs[i];
         if constexpr (!initial_x.empty()) {
             state.x = initial_x[i];
-            state.x_init = true;
         }
         if constexpr (!initial_y.empty()) {
             state.y = initial_y[i];
-            state.y_init = true;
         }
     }
 

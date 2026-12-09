@@ -29,7 +29,7 @@ static constexpr int64_t targets[] = {
     4495, 2332880, 177910271, 5076503124
 };
 
-// Empty arrays leave the registers unset
+// Empty arrays give the register a default value of 10 for every input
 // Example: static constexpr int64_t initial_x[] = {1, 2, 3, 4};
 static constexpr std::array<int64_t, 0> initial_x = {};
 static constexpr std::array<int64_t, 0> initial_y = {};
@@ -120,6 +120,8 @@ static std::vector OPS = {
         Op("|d", depth, 1),
 
         Op("10", push_one_zero, 2, true),
+        // "A" should always be used. If you decide not to, ensure that x and y
+        // have been set for each input, as they default to 10
         Op::push("A", 10),
         Op::push("U", -1),
         Op::push("VB", 0x100),

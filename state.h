@@ -13,16 +13,12 @@ public:
     int64_t stack[MAX_STACK];
     uint8_t depth = 0;
 
-    int64_t x = 0;
-    int64_t y = 0;
-
-    bool x_init = false;
-    bool y_init = false;
+    int64_t x = 10;
+    int64_t y = 10;
 
     bool operator==(const State &other) const {
         return depth == other.depth &&
-        x_init == other.x_init && (!x_init || x == other.x) &&
-        y_init == other.y_init && (!y_init || y == other.y) &&
+        x == other.x && y == other.y &&
         memcmp(stack, other.stack, depth * sizeof stack[0]) == 0;
     }
 
@@ -37,15 +33,13 @@ public:
             size_t hash = 0;
 
             for (size_t i = 0; i < NUM_INPUTS; i++) {
-                const auto & [stack, depth, x, y, x_init, y_init] = states[i];
+                const auto & [stack, depth, x, y] = states[i];
                 hash = 31 * hash + hash_value(depth);
                 for (size_t j = 0; j < depth; j++) {
                     hash = 31 * hash + hash_value(stack[j]);
                 }
-                hash = 31 * hash + hash_value(x_init);
-                hash = 31 * hash + (x_init ? hash_value(x) : 0);
-                hash = 31 * hash + hash_value(y_init);
-                hash = 31 * hash + (y_init ? hash_value(y) : 0);
+                hash = 31 * hash + hash_value(x);
+                hash = 31 * hash + hash_value(y);
             }
             return hash;
         }
