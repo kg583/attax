@@ -86,16 +86,20 @@ std::function<bool(State*)> push(int64_t);
 
 class Op {
 public:
+    // None leaves the stack unchanged, though it may update a register
+    enum class ReturnType { Integer, Boolean, None };
+
     const std::string name;
     const std::function<bool(State*)> op;
     const int8_t depth_change = 0;
     const bool is_numeric = false;
+    const ReturnType return_type = ReturnType::Integer;
 
     static Op push(const std::string&, int64_t, bool = false);
     static Op tuck(const std::string&, int64_t);
-    static Op unary(const std::string&, bool(*)(int64_t, int64_t&));
-    static Op binary(const std::string&, bool(*)(int64_t, int64_t, int64_t&));
-    static Op ternary(const std::string&, bool(*)(int64_t, int64_t, int64_t, int64_t&));
+    static Op unary(const std::string&, bool(*)(int64_t, int64_t&), ReturnType = ReturnType::Integer);
+    static Op binary(const std::string&, bool(*)(int64_t, int64_t, int64_t&), ReturnType = ReturnType::Integer);
+    static Op ternary(const std::string&, bool(*)(int64_t, int64_t, int64_t, int64_t&), ReturnType = ReturnType::Integer);
 };
 
 

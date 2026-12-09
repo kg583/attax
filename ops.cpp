@@ -664,7 +664,7 @@ Op Op::tuck(const std::string &name, const int64_t val) {
     };
 }
 
-Op Op::unary(const std::string &name, bool (*op)(int64_t, int64_t&)) {
+Op Op::unary(const std::string &name, bool (*op)(int64_t, int64_t&), const ReturnType return_type) {
     return Op {
         .name = name,
         .op = [op](State *state) {
@@ -677,10 +677,11 @@ Op Op::unary(const std::string &name, bool (*op)(int64_t, int64_t&)) {
             return true;
         },
         .depth_change = 0,
+        .return_type = return_type,
     };
 }
 
-Op Op::binary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t&)) {
+Op Op::binary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t&), const ReturnType return_type) {
     return Op {
         .name = name,
         .op = [op](State *state)
@@ -695,10 +696,11 @@ Op Op::binary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t&)) {
             return true;
         },
         .depth_change = -1,
+        .return_type = return_type,
     };
 }
 
-Op Op::ternary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t, int64_t&)) {
+Op Op::ternary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t, int64_t&), const ReturnType return_type) {
     return Op {
         .name = name,
         .op = [op](State *state)
@@ -713,6 +715,7 @@ Op Op::ternary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t, in
             return true;
         },
         .depth_change = -2,
+        .return_type = return_type,
     };
 }
 

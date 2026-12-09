@@ -109,10 +109,15 @@ static void init() {
     }
 
     // Build FINAL_OPS (for use in the last length)
+    const bool boolean_can_match = std::all_of(std::begin(targets), std::end(targets), [](const int64_t target) {
+        return match_output(0, target) || match_output(1, target);
+    });
     for (int length = 1; length <= MAX_LENGTH; length++) {
         for (const Op &op : ALL_OPS[length][false]) {
-            if (op.name == "X" || op.name == "Y" || op.name == "x" || op.name == "y") continue;
-            if (const int starting_depth = 1 - op.depth_change; starting_depth >= 0 && starting_depth <= MAX_STACK) {
+            // Assumes that all positive depth_changes are constants or duplicates like "x" or "c"
+            if (op.depth_change > 0 || op.return_type == Op::ReturnType::None) continue;
+            if (op.return_type == Op::ReturnType::Boolean && !boolean_can_match) continue;
+            if (const int starting_depth = 1 - op.depth_change; starting_depth <= MAX_STACK) {
                 FINAL_OPS[length][starting_depth].push_back(&op);
             }
         }
