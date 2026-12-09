@@ -1,8 +1,7 @@
 #include <algorithm>
-#include <cstring>
 #include <numeric>
+#include <regex>
 #include "crammer.h"
-
 
 #define CRAM_DIGITS 12
 #define SYMBOLS " !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_abcdefghijklmnopqrstuvwxyz{|}~"
@@ -33,4 +32,28 @@ std::string cram(const int64_t arr[NUM_INPUTS]) {
     const std::string offset = encode(arr, true);
 
     return "\"" + (offset.length() < flat.length() ? offset : flat) + "\"!";
+}
+
+std::string compress_int_array(const int64_t arr[NUM_INPUTS]) {
+    std::string best;
+    for (const auto strat : {cram, ascii_shorten}) {
+        if (const std::string out = strat(arr); best.empty() || (!out.empty() && out.length() < best.length())) {
+            best = out;
+        }
+    }
+
+    return best;
+}
+
+std::string ascii_shorten(const int64_t arr[NUM_INPUTS]) {
+    if (std::any_of(arr, arr + NUM_INPUTS, [](const int64_t val){return val < 32 || val > 127;})) {
+        return "";
+    }
+
+    switch (std::string content = std::string(arr, arr + NUM_INPUTS); content.length()) {
+        case 0: return "";
+        case 1: return "'" + content;
+        case 2: return "." + content;
+        default: return "\"" + std::regex_replace(content, std::regex("\""), "\\\"") + "\"";
+    }
 }
