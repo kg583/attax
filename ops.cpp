@@ -89,6 +89,8 @@ bool negate(const int64_t a, int64_t &result) {
 }
 
 bool abs_value(const int64_t a, int64_t &result) {
+    if (a == INT64_MIN) return false;
+
     result = std::abs(a);
     return true;
 }
@@ -272,15 +274,26 @@ bool factorial(const int64_t a, int64_t& result) {
 }
 
 bool gcd(const int64_t a, const int64_t b, int64_t &result) {
+    if (a == INT64_MIN || b == INT64_MIN) return false;
+
     result = std::gcd(a, b);
     return true;
 }
 
-bool lcm(const int64_t a, const int64_t b, int64_t &result) {
-    gcd(a, b, result);
-    if (a != 0 && b != 0 && a / result > INT64_MAX / b) return false;
+bool lcm(int64_t a, int64_t b, int64_t &result) {
+    if (a == 0 || b == 0) {
+        result = 0;
+        return true;
+    }
 
-    result = std::lcm(a, b);
+    if (!abs_value(a, a)) return false;
+    if (!abs_value(b, b)) return false;
+
+    gcd(a, b, result);
+    const int64_t reduced = a / result;
+    if (reduced > INT64_MAX / b) return false;
+
+    result = reduced * b;
     return true;
 }
 
@@ -314,7 +327,9 @@ bool set_interior(const int64_t a, int64_t &result) {
 }
 
 bool coprime(const int64_t a, const int64_t b, int64_t &result) {
-    result = std::gcd(a, b) == 1;
+    if (!gcd(a, b, result)) return false;
+
+    result = result == 1;
     return true;
 }
 
