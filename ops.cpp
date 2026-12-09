@@ -6,6 +6,165 @@
 #include "state.h"
 
 
+#define STACK state->stack
+#define DEPTH state->depth
+
+std::function<bool(State*)> push(const int64_t val) {
+    return [val](State *state) {
+        if (DEPTH + 1 > MAX_STACK) return false;
+
+        STACK[DEPTH] = val;
+        DEPTH += 1;
+        return true;
+    };
+}
+
+
+Op Op::push(const std::string &name, const int64_t val, const bool is_numeric) {
+    return Op {
+        .name = name,
+        .op = ::push(val),
+        .depth_change = 1,
+        .is_numeric = is_numeric
+    };
+}
+
+Op Op::tuck(const std::string &name, const int64_t val) {
+    return Op {
+        .name = name,
+        .op =[val](State *state) {
+            if (DEPTH < 1 || DEPTH + 1 > MAX_STACK) return false;
+
+            STACK[DEPTH] = STACK[DEPTH - 1];
+            STACK[DEPTH - 1] = val;
+            DEPTH += 1;
+            return true;
+        },
+        .depth_change = 1,
+    };
+}
+
+Op Op::unary(const std::string &name, bool (*op)(int64_t, int64_t&), const ReturnType return_type) {
+    return Op {
+        .name = name,
+        .op = [op](State *state) {
+            if (DEPTH < 1) return false;
+
+            int64_t result;
+            if (!(*op)(STACK[DEPTH - 1], result)) return false;
+
+            STACK[DEPTH - 1] = result;
+            return true;
+        },
+        .depth_change = 0,
+        .return_type = return_type,
+    };
+}
+
+Op Op::binary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t&), const ReturnType return_type) {
+    return Op {
+        .name = name,
+        .op = [op](State *state)
+        {
+            if (DEPTH < 2) return false;
+
+            int64_t result;
+            if (!(*op)(STACK[DEPTH - 2], STACK[DEPTH - 1], result)) return false;
+
+            STACK[DEPTH - 2] = result;
+            DEPTH -= 1;
+            return true;
+        },
+        .depth_change = -1,
+        .return_type = return_type,
+    };
+}
+
+Op Op::ternary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t, int64_t&), const ReturnType return_type) {
+    return Op {
+        .name = name,
+        .op = [op](State *state)
+        {
+            if (DEPTH < 3) return false;
+
+            int64_t result;
+            if (!(*op)(STACK[DEPTH - 3], STACK[DEPTH - 2], STACK[DEPTH - 1], result)) return false;
+
+            STACK[DEPTH - 3] = result;
+            DEPTH -= 2;
+            return true;
+        },
+        .depth_change = -2,
+        .return_type = return_type,
+    };
+}
+
+
+bool alter_stack(State *state) {
+    if (DEPTH < 3) return false;
+
+    const int64_t t = STACK[DEPTH - 3];
+    STACK[DEPTH - 3] = STACK[DEPTH - 2];
+    STACK[DEPTH - 2] = STACK[DEPTH];
+    STACK[DEPTH - 1] = t;
+    return true;
+}
+
+bool both_copy(State *state) {
+    if (DEPTH < 2 || DEPTH + 2 > MAX_STACK) return false;
+
+    STACK[DEPTH] = STACK[DEPTH - 2];
+    STACK[DEPTH + 1] = STACK[DEPTH - 1];
+    DEPTH += 2;
+    return true;
+}
+
+bool copy(State *state) {
+    if (DEPTH < 1 || DEPTH + 1 > MAX_STACK) return false;
+
+    STACK[DEPTH] = STACK[DEPTH - 1];
+    DEPTH += 1;
+    return true;
+}
+
+bool discard(State *state) {
+    if (DEPTH < 1) return false;
+
+    DEPTH -= 1;
+    return true;
+}
+
+bool next(State *state) {
+    if (DEPTH < 2 || DEPTH + 1 > MAX_STACK) return false;
+
+    STACK[DEPTH] = STACK[DEPTH - 2];
+    DEPTH += 1;
+    return true;
+}
+
+bool under(State *state) {
+    if (DEPTH < 2 || DEPTH + 1 > MAX_STACK) return false;
+
+    STACK[DEPTH] = STACK[DEPTH - 1];
+    STACK[DEPTH - 1] = STACK[DEPTH - 2];
+    DEPTH += 1;
+    return true;
+}
+
+bool swap(State *state) {
+    if (DEPTH < 2) return false;
+
+    const int64_t t = STACK[DEPTH - 1];
+    STACK[DEPTH - 1] = STACK[DEPTH - 2];
+    STACK[DEPTH - 2] = t;
+    return true;
+}
+
+bool depth(State* state) {
+    return push(state->depth)(state);
+}
+
+
 bool add(const int64_t a, const int64_t b, int64_t &result) {
     result = a + b;
     return true;
@@ -102,27 +261,6 @@ bool min(const int64_t a, const int64_t b, int64_t &result) {
 
 bool max(const int64_t a, const int64_t b, int64_t &result) {
     result = std::max(a, b);
-    return true;
-}
-
-
-bool logical_not(const int64_t a, int64_t &result) {
-    result = !a;
-    return true;
-}
-
-bool less(const int64_t a, const int64_t b, int64_t &result) {
-    result = a < b;
-    return true;
-}
-
-bool greater(const int64_t a, const int64_t b, int64_t &result) {
-    result = a > b;
-    return true;
-}
-
-bool equal(const int64_t a, const int64_t b, int64_t &result) {
-    result = a == b;
     return true;
 }
 
@@ -518,6 +656,27 @@ bool totient(int64_t a, int64_t &result) {
 }
 
 
+bool logical_not(const int64_t a, int64_t &result) {
+    result = !a;
+    return true;
+}
+
+bool less(const int64_t a, const int64_t b, int64_t &result) {
+    result = a < b;
+    return true;
+}
+
+bool greater(const int64_t a, const int64_t b, int64_t &result) {
+    result = a > b;
+    return true;
+}
+
+bool equal(const int64_t a, const int64_t b, int64_t &result) {
+    result = a == b;
+    return true;
+}
+
+
 bool digit_sum(int64_t a, int64_t &result) {
     a = std::abs(a);
     result = 0;
@@ -650,195 +809,6 @@ bool catalan_mod(const int64_t a, const int64_t m, int64_t& result) {
 }
 
 
-#define STACK state->stack
-#define DEPTH state->depth
-
-std::function<bool(State*)> push(const int64_t val) {
-    return [val](State *state) {
-        if (DEPTH + 1 > MAX_STACK) return false;
-
-        STACK[DEPTH] = val;
-        DEPTH += 1;
-        return true;
-    };
-}
-
-
-Op Op::push(const std::string &name, const int64_t val, const bool is_numeric) {
-    return Op {
-        .name = name,
-        .op = ::push(val),
-        .depth_change = 1,
-        .is_numeric = is_numeric
-    };
-}
-
-Op Op::tuck(const std::string &name, const int64_t val) {
-    return Op {
-        .name = name,
-        .op =[val](State *state) {
-            if (DEPTH < 1 || DEPTH + 1 > MAX_STACK) return false;
-
-            STACK[DEPTH] = STACK[DEPTH - 1];
-            STACK[DEPTH - 1] = val;
-            DEPTH += 1;
-            return true;
-        },
-        .depth_change = 1,
-    };
-}
-
-Op Op::unary(const std::string &name, bool (*op)(int64_t, int64_t&), const ReturnType return_type) {
-    return Op {
-        .name = name,
-        .op = [op](State *state) {
-            if (DEPTH < 1) return false;
-
-            int64_t result;
-            if (!(*op)(STACK[DEPTH - 1], result)) return false;
-
-            STACK[DEPTH - 1] = result;
-            return true;
-        },
-        .depth_change = 0,
-        .return_type = return_type,
-    };
-}
-
-Op Op::binary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t&), const ReturnType return_type) {
-    return Op {
-        .name = name,
-        .op = [op](State *state)
-        {
-            if (DEPTH < 2) return false;
-
-            int64_t result;
-            if (!(*op)(STACK[DEPTH - 2], STACK[DEPTH - 1], result)) return false;
-
-            STACK[DEPTH - 2] = result;
-            DEPTH -= 1;
-            return true;
-        },
-        .depth_change = -1,
-        .return_type = return_type,
-    };
-}
-
-Op Op::ternary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t, int64_t&), const ReturnType return_type) {
-    return Op {
-        .name = name,
-        .op = [op](State *state)
-        {
-            if (DEPTH < 3) return false;
-
-            int64_t result;
-            if (!(*op)(STACK[DEPTH - 3], STACK[DEPTH - 2], STACK[DEPTH - 1], result)) return false;
-
-            STACK[DEPTH - 3] = result;
-            DEPTH -= 2;
-            return true;
-        },
-        .depth_change = -2,
-        .return_type = return_type,
-    };
-}
-
-
-bool alter_stack(State *state) {
-    if (DEPTH < 3) return false;
-
-    const int64_t t = STACK[DEPTH - 3];
-    STACK[DEPTH - 3] = STACK[DEPTH - 2];
-    STACK[DEPTH - 2] = STACK[DEPTH];
-    STACK[DEPTH - 1] = t;
-    return true;
-}
-
-bool both_copy(State *state) {
-    if (DEPTH < 2 || DEPTH + 2 > MAX_STACK) return false;
-
-    STACK[DEPTH] = STACK[DEPTH - 2];
-    STACK[DEPTH + 1] = STACK[DEPTH - 1];
-    DEPTH += 2;
-    return true;
-}
-
-bool copy(State *state) {
-    if (DEPTH < 1 || DEPTH + 1 > MAX_STACK) return false;
-
-    STACK[DEPTH] = STACK[DEPTH - 1];
-    DEPTH += 1;
-    return true;
-}
-
-bool discard(State *state) {
-    if (DEPTH < 1) return false;
-
-    DEPTH -= 1;
-    return true;
-}
-
-bool next(State *state) {
-    if (DEPTH < 2 || DEPTH + 1 > MAX_STACK) return false;
-
-    STACK[DEPTH] = STACK[DEPTH - 2];
-    DEPTH += 1;
-    return true;
-}
-
-bool under(State *state) {
-    if (DEPTH < 2 || DEPTH + 1 > MAX_STACK) return false;
-
-    STACK[DEPTH] = STACK[DEPTH - 1];
-    STACK[DEPTH - 1] = STACK[DEPTH - 2];
-    DEPTH += 1;
-    return true;
-}
-
-bool swap(State *state) {
-    if (DEPTH < 2) return false;
-
-    const int64_t t = STACK[DEPTH - 1];
-    STACK[DEPTH - 1] = STACK[DEPTH - 2];
-    STACK[DEPTH - 2] = t;
-    return true;
-}
-
-bool X(State* state) {
-    if (DEPTH < 1) return false;
-
-    state->x = STACK[DEPTH - 1];
-    return true;
-}
-
-bool Y(State* state) {
-    if (DEPTH < 1) return false;
-
-    state->y = STACK[DEPTH - 1];
-    return true;
-}
-
-bool x(State* state) {
-    return push(state->x)(state);
-}
-
-bool y(State* state) {
-    return push(state->y)(state);
-}
-
-bool depth(State* state) {
-    return push(state->depth)(state);
-}
-
-bool push_one_zero(State *state) {
-    if (DEPTH + 2 > MAX_STACK) return false;
-
-    STACK[DEPTH] = 1;
-    STACK[DEPTH + 1] = 0;
-    DEPTH += 2;
-    return true;
-}
-
 bool divmod(State *state) {
     if (DEPTH < 2) return false;
 
@@ -868,6 +838,40 @@ bool square_two(State *state) {
     STACK[DEPTH - 1] = upper;
     return true;
 }
+
+
+bool x(State* state) {
+    return push(state->x)(state);
+}
+
+bool X(State* state) {
+    if (DEPTH < 1) return false;
+
+    state->x = STACK[DEPTH - 1];
+    return true;
+}
+
+bool y(State* state) {
+    return push(state->y)(state);
+}
+
+bool Y(State* state) {
+    if (DEPTH < 1) return false;
+
+    state->y = STACK[DEPTH - 1];
+    return true;
+}
+
+
+bool push_one_zero(State *state) {
+    if (DEPTH + 2 > MAX_STACK) return false;
+
+    STACK[DEPTH] = 1;
+    STACK[DEPTH + 1] = 0;
+    DEPTH += 2;
+    return true;
+}
+
 
 #undef STACK
 #undef DEPTH
