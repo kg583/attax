@@ -518,6 +518,30 @@ bool totient(int64_t a, int64_t &result) {
 }
 
 
+bool digit_sum(int64_t a, int64_t &result) {
+    a = std::abs(a);
+    result = 0;
+
+    while (a) {
+        result += a % 10;
+        a /= 10;
+    }
+
+    return true;
+}
+
+bool digit_product(int64_t a, int64_t &result) {
+    a = std::abs(a);
+    result = 0;
+
+    while (a) {
+        result *= a % 10;
+        a /= 10;
+    }
+
+    return true;
+}
+
 bool pow_mod(int64_t a, int64_t b, const int64_t m, int64_t &result) {
     const int64_t t = m != 1 && m != -1;
 

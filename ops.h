@@ -74,6 +74,8 @@ bool last_prime(int64_t a, int64_t &result);
 bool next_prime(int64_t a, int64_t &result);
 bool totient(int64_t a, int64_t &result);
 
+bool digit_sum(int64_t a, int64_t &result);
+bool digit_product(int64_t a, int64_t &result);
 bool pow_mod(int64_t a, int64_t b, int64_t m, int64_t &result);
 bool nth_fib_mod(int64_t a, int64_t m, int64_t &result);
 bool choose_mod(int64_t a, int64_t b, int64_t m, int64_t &result);

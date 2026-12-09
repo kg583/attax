@@ -85,7 +85,7 @@ static std::vector OPS = {
         Op::unary(":A", floor_log_10),
         Op::unary(":C", catalan),
         Op::unary(":G", high_bit),
-        Op(":J", square_two, 0),
+        Op(":J", square_two),
         Op::binary(":N", is_power, Op::ReturnType::Boolean),
         Op::unary(":P", next_prime),
         Op::binary(":[", unset_bit),
@@ -98,7 +98,7 @@ static std::vector OPS = {
         Op::unary(":t", totient),
         Op::unary(":~", set_interior),
 
-        Op("|%", divmod, 0),
+        Op("|%", divmod),
         Op::binary("|/", div_all),
         Op::unary("|1", parity_sign),
         Op::unary("|2", two_power),
@@ -119,6 +119,7 @@ static std::vector OPS = {
 
         Op("|d", depth, 1),
 
+        // Constants
         Op("10", push_one_zero, 2, true),
         Op::push("U", -1),
         Op::push("VB", 0x100),
@@ -126,6 +127,15 @@ static std::vector OPS = {
         Op::push("Vk", 1000),
         Op::push("Vm", 0x7ffffffff),
         Op::push("Vu", 0x100000000),
+
+        // Macros
+        // Op::unary("E|+", digit_sum),
+        // Op::unary("E:*", digit_product),
+        // Op::ternary("#s%", pow_mod),
+        // Op::binary("|5s%", nth_fib_mod),
+        // Op::ternary("|Cs%", choose_mod),
+        // Op::binary("|Fs%", factorial_mod),
+        // Op::binary(":Cs%", catalan_mod),
     };
 
 
