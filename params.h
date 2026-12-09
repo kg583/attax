@@ -12,8 +12,8 @@
 // Cache prefixes up to this length before switching to dfs
 #define MAX_CACHE_LENGTH 6
 
-// Int literals from 0..MAX_LITERAL inclusive
-// except 10 ("A" op pushes ten)
+// Additional int literals from 11..MAX_LITERAL inclusive
+// Digits 0..9 and A (10) are always enabled
 #define MAX_LITERAL 99
 
 // Prime factorization will not be attempted on values above MAX_FACTOR
@@ -120,9 +120,6 @@ static std::vector OPS = {
         Op("|d", depth, 1),
 
         Op("10", push_one_zero, 2, true),
-        // "A" should always be used. If you decide not to, ensure that x and y
-        // have been set for each input, as they default to 10
-        Op::push("A", 10),
         Op::push("U", -1),
         Op::push("VB", 0x100),
         Op::push("VM", 1000000),

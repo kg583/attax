@@ -79,6 +79,10 @@ static const std::vector<Op> &ops_for(const Node &parent, const int length, cons
 
 
 static void init() {
+    // Always include "A"
+    ALL_OPS[1][false].push_back(Op::push("A", 10));
+    total_ops++;
+
     // Build ops
     for (const Op &op : OPS) {
         if (LENGTH <= MAX_LENGTH) {
@@ -89,22 +93,19 @@ static void init() {
         }
     }
 
-    // Build int literals
-    for (int64_t literal = 0; literal <= MAX_LITERAL; literal++) {
-        // For "A"
-        if (literal == 10) continue;
+    // Always include 0..9
+    for (int64_t literal = 0; literal <= 9; literal++) {
+        ALL_OPS[1][true].push_back(Op::push(std::to_string(literal), literal, true));
+        total_ops++;
+    }
 
-        Op op = {
-            .name = std::to_string(literal),
-            .op = push(literal),
-            .depth_change = 1,
-            .is_numeric = true
-        };
-
+    // Build additional int literals
+    for (int64_t literal = 11; literal <= MAX_LITERAL; literal++) {
+        const Op op = Op::push(std::to_string(literal), literal, true);
         if (LENGTH > MAX_LENGTH) break;
 
-        total_ops++;
         ALL_OPS[LENGTH][true].push_back(op);
+        total_ops++;
     }
 
     // Build FINAL_OPS (for use in the last length)
@@ -156,8 +157,12 @@ static void print_init() {
     printf("Searching expressions up to length %d, caching up to length %d.\n", MAX_LENGTH, CACHE_LENGTH);
     putchar('\n');
 
-    printf("%d ops enabled, including%s integer literals <= %d.\n",
-        total_ops, max_depth_change == -2 ? " ternaries and" : "", MAX_LITERAL);
+    printf("%d ops enabled, including%s integer literals.\n",
+        total_ops, max_depth_change == -2 ? " ternaries and" : "");
+    if constexpr (MAX_LITERAL >= 11) {
+        printf("Additional integer literals from 11 through to %d.\n",
+            MAX_LITERAL);
+    }
     printf("Factorization enabled for values <= %d.\n", MAX_FACTOR);
     putchar('\n');
 }
