@@ -39,7 +39,6 @@ bool discard(State *state);
 bool next(State *state);
 bool under(State *state);
 bool swap(State *state);
-bool depth(State* state);
 
 bool add(int64_t a, int64_t b, int64_t &result);
 bool sub(int64_t a, int64_t b, int64_t &result);

@@ -37,8 +37,10 @@ static bool try_apply(const State &parent, const Op &op, const int min_depth, co
 
 static bool extend_node(const Node &parent, const Op &op, const int max_depth, Node &child) {
     for (size_t k = 0; k < NUM_INPUTS; k++) {
+        // Does the op fail or deepen the stack too much?
         if (!try_apply(parent.states[k], op, 0, max_depth, child.states[k])) return false;
 
+        // Does the op irrecoverably collapse distinct values?
         for (size_t j = 0; j < k; j++) {
             if (TARGETS[j] != TARGETS[k] && child.states[j] == child.states[k]) return false;
         }

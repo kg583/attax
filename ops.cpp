@@ -160,10 +160,6 @@ bool swap(State *state) {
     return true;
 }
 
-bool depth(State* state) {
-    return push(state->depth)(state);
-}
-
 
 bool add(const int64_t a, const int64_t b, int64_t &result) {
     result = a + b;

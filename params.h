@@ -49,7 +49,6 @@ static std::vector OPS = {
     Op::tuck("O", 1),
     Op("s", swap, 0),
     Op::tuck("Z", 0),
-    Op("|d", depth, 1),
 
     // Numerics
     Op::binary("+", add),
@@ -121,10 +120,10 @@ static std::vector OPS = {
     Op::binary("=", equal, Op::ReturnType::Boolean),
 
     // Registers
-    Op("x", x, 1),
-    Op{.name = "X", .op = X, .return_type = Op::ReturnType::None},
-    Op("y", y, 1),
-    Op{.name = "Y", .op = Y, .return_type = Op::ReturnType::None},
+    // Op("x", x, 1),
+    // Op{.name = "X", .op = X, .return_type = Op::ReturnType::None},
+    // Op("y", y, 1),
+    // Op{.name = "Y", .op = Y, .return_type = Op::ReturnType::None},
 
     // Constants
     Op::push("VB", 0x100),
