@@ -40,7 +40,7 @@ static bool extend_node(const Node &parent, const Op &op, const int max_depth, N
         if (!try_apply(parent.states[k], op, 0, max_depth, child.states[k])) return false;
 
         for (size_t j = 0; j < k; j++) {
-            if (targets[j] != targets[k] && child.states[j] == child.states[k]) return false;
+            if (TARGETS[j] != TARGETS[k] && child.states[j] == child.states[k]) return false;
         }
     }
 
@@ -52,7 +52,7 @@ static bool extend_node(const Node &parent, const Op &op, const int max_depth, N
 static bool matches_after_op(const Node &parent, const Op &op) {
     State state;
     for (size_t k = 0; k < NUM_INPUTS; k++) {
-        if (!try_apply(parent.states[k], op, 1, 1, state) || !state.matches_target(targets[k])) {
+        if (!try_apply(parent.states[k], op, 1, 1, state) || !state.matches_target(TARGETS[k])) {
             return false;
         }
     }
@@ -109,14 +109,12 @@ static void init() {
     }
 
     // Build FINAL_OPS (for use in the last length)
-    const bool boolean_can_match = std::all_of(std::begin(targets), std::end(targets), [](const int64_t target) {
-        return match_output(0, target) || match_output(1, target);
-    });
     for (int length = 1; length <= MAX_LENGTH; length++) {
         for (const Op &op : ALL_OPS[length][false]) {
             // Assumes that all positive depth_changes are constants or duplicates like "x" or "c"
             if (op.depth_change > 0 || op.return_type == Op::ReturnType::None) continue;
-            if (op.return_type == Op::ReturnType::Boolean && !boolean_can_match) continue;
+            if (op.return_type == Op::ReturnType::Boolean && !IS_BOOLEAN) continue;
+
             if (const int starting_depth = 1 - op.depth_change; starting_depth <= MAX_STACK) {
                 FINAL_OPS[length][starting_depth].push_back(&op);
             }
@@ -140,7 +138,7 @@ static void init() {
     for (size_t i = 0; i < NUM_INPUTS; i++) {
         State &state = root->states[i];
         state.depth = 1;
-        state.stack[0] = inputs[i];
+        state.stack[0] = INPUTS[i];
         if constexpr (!initial_x.empty()) {
             state.x = initial_x[i];
         }
@@ -175,8 +173,7 @@ static void cache_level(const int n, const bool numeric, std::unique_ptr<Node> &
     const int max_depth = 1 - (MAX_LENGTH - n) * max_depth_change;
     for (int op_length = 1; op_length <= n; op_length++) {
         // Skip if ALL_OPS is empty
-        if (ALL_OPS[op_length][numeric].empty() &&
-            (!numeric || ALL_OPS[op_length - 1][true].empty())) continue;
+        if (ALL_OPS[op_length][numeric].empty() && (!numeric || ALL_OPS[op_length - 1][true].empty())) continue;
 
         for (const auto &parent : cache[n - op_length]) {
             for (const Op &op : ops_for(*parent, op_length, numeric)) {

@@ -21,11 +21,11 @@
 #define MAX_FACTOR INT32_MAX
 
 
-static constexpr int64_t inputs[] = {
+static constexpr int64_t INPUTS[] = {
     1, 2, 3, 4
 };
 
-static constexpr int64_t targets[] = {
+static constexpr int64_t TARGETS[] = {
     4495, 2332880, 177910271, 5076503124
 };
 
@@ -152,8 +152,8 @@ static_assert(MAX_LITERAL >= 10, "Digits 0..9 and A (10) are always enabled");
 static_assert(MAX_LITERAL <= INT64_MAX,
     "MAX_LITERAL > INT64_MAX, this is not allowed as the calculations use int64_t");
 
-#define NUM_INPUTS std::size(inputs)
-static_assert(std::size(targets) == NUM_INPUTS,
+#define NUM_INPUTS std::size(INPUTS)
+static_assert(std::size(TARGETS) == NUM_INPUTS,
               "Input array length doesn't match target array length");
 static_assert(initial_x.empty() || std::size(initial_x) == NUM_INPUTS,
               "initial_x must be empty or have one value per input");
@@ -165,6 +165,10 @@ static_assert(initial_y.empty() || std::size(initial_y) == NUM_INPUTS,
 // The final length doesn't need caching and can do execs one at a time and compare to output
 #define CACHE_LENGTH (MAX_CACHE_LENGTH < MAX_LENGTH ? MAX_CACHE_LENGTH : MAX_LENGTH - 1)
 #define MIN_DFS (CACHE_LENGTH + 1)
+
+inline bool IS_BOOLEAN = std::ranges::all_of(TARGETS, [](const int64_t target) {
+        return match_output(0, target) || match_output(1, target);
+    });
 
 
 #endif

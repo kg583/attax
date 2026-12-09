@@ -57,7 +57,7 @@ public:
     [[nodiscard]]
     bool matches_targets() const {
         for (size_t k = 0; k < NUM_INPUTS; k++) {
-            if (!states[k].matches_target(targets[k])) {
+            if (!states[k].matches_target(TARGETS[k])) {
                 return false;
             }
         }
