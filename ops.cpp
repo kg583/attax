@@ -277,6 +277,9 @@ bool gcd(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool lcm(const int64_t a, const int64_t b, int64_t &result) {
+    gcd(a, b, result);
+    if (a != 0 && b != 0 && a / result > INT64_MAX / b) return false;
+
     result = std::lcm(a, b);
     return true;
 }
