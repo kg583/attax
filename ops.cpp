@@ -130,7 +130,7 @@ static bool miller_rabin(const int64_t a) {
 
     int64_t y;
     for (const int64_t x : {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}) {
-        pow_mod(x, d, a, y);
+        if (!pow_mod(x, d, a, y)) __builtin_unreachable();
         if (y == 1) return true;
 
         while (d < a) {
