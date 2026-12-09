@@ -12,7 +12,7 @@
 // Cache prefixes up to this length before switching to dfs
 #define MAX_CACHE_LENGTH 6
 
-// Additional int literals from 11..MAX_LITERAL inclusive
+// Int literals from 0..MAX_LITERAL inclusive
 // Digits 0..9 and A (10) are always enabled
 #define MAX_LITERAL 99
 
@@ -131,6 +131,7 @@ static std::vector OPS = {
 
 static_assert(MAX_LENGTH >= 1, "MAX_LENGTH must be at least 1");
 static_assert(MAX_CACHE_LENGTH >= 0, "MAX_CACHE_LENGTH must be non-negative");
+static_assert(MAX_LITERAL >= 10, "Digits 0..9 and A (10) are always enabled");
 static_assert(MAX_LITERAL <= INT64_MAX,
     "MAX_LITERAL > INT64_MAX, this is not allowed as the calculations use int64_t");
 

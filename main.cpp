@@ -157,12 +157,8 @@ static void print_init() {
     printf("Searching expressions up to length %d, caching up to length %d.\n", MAX_LENGTH, CACHE_LENGTH);
     putchar('\n');
 
-    printf("%d ops enabled, including%s integer literals.\n",
-        total_ops, max_depth_change == -2 ? " ternaries and" : "");
-    if constexpr (MAX_LITERAL >= 11) {
-        printf("Additional integer literals from 11 through to %d.\n",
-            MAX_LITERAL);
-    }
+    printf("%d ops enabled, including%s integer literals <= %d.\n",
+        total_ops, max_depth_change == -2 ? " ternaries and" : "", MAX_LITERAL);
     printf("Factorization enabled for values <= %d.\n", MAX_FACTOR);
     putchar('\n');
 }
