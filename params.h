@@ -12,7 +12,7 @@
 // Cache prefixes up to this length before switching to dfs
 #define MAX_CACHE_LENGTH 6
 
-// Int literals from 0..MAX_LITERAL inclusive
+// Include literals where 0 <= n <= MAX_LITERAL
 // Digits 0..9 and A (10) are always enabled
 #define MAX_LITERAL 99
 
@@ -144,6 +144,8 @@ static std::vector OPS = {
     // Op::binary(":Cs%", catalan_mod),
 };
 
+inline size_t NUM_OPS = std::size(OPS);
+
 
 static_assert(MAX_LENGTH >= 1, "MAX_LENGTH must be at least 1");
 static_assert(MAX_CACHE_LENGTH >= 0, "MAX_CACHE_LENGTH must be non-negative");
@@ -160,7 +162,6 @@ static_assert(initial_y.empty() || std::size(initial_y) == NUM_INPUTS,
               "initial_y must be empty or have one value per input");
 
 #define MAX_STACK (MAX_LENGTH + 1)
-#define NUM_OPS (std::size(OPS))
 // The final length doesn't need caching and can do execs one at a time and compare to output
 #define CACHE_LENGTH (MAX_CACHE_LENGTH < MAX_LENGTH ? MAX_CACHE_LENGTH : MAX_LENGTH - 1)
 #define MIN_DFS (CACHE_LENGTH + 1)
