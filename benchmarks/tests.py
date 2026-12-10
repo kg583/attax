@@ -13,4 +13,12 @@ TESTS = {
         TARGETS=(4495, 2332880, 177910271, 5076503124),
         BEST_SOLUTION="^5#v3|C",
     ),
+    "simple-negatives": dict(
+        MAX_LENGTH=7,
+        MAX_CACHE_LENGTH=5,
+        MAX_LITERAL=99,
+        INPUTS=(1, 2, 3, 4, 5),
+        TARGETS=(-12, -8, -5, -3, -2),
+        BEST_SOLUTION="9-3#44/",
+    ),
 }
