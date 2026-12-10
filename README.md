@@ -30,7 +30,7 @@ static constexpr int64_t inputs[] = {
 };
 
 static constexpr int64_t targets[] = {
-    0, 1, 1, 0, 1, 0, 1, 0, 0,  0,  1,  0,  1
+    0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1
 };
 ```
 
@@ -56,14 +56,13 @@ Length 2 done
 Nice, it found it. Let's make it more interesting by disabling any prime-related operators. In `params.h` you can comment out any operators you don't want to search with.
 
 ```cpp
-        // Op::unary(":P", next_prime),
-        ...
-        // Op::unary(":p", last_prime),
-        // Op::unary(":t", totient),
-        ...
         // Op::unary("|6", nth_prime),
         ...
         // Op::unary("|p", is_prime),
+        ...
+        // Op::unary(":p", last_prime),
+        // Op::unary(":P", next_prime),
+        // Op::unary(":t", totient),
 ```
 
 Running it again at **MAX_LENGTH** 6, it finds a whole host of weird magic formulae:

@@ -115,7 +115,13 @@ static void init() {
         for (const Op &op : ALL_OPS[length][false]) {
             // Assumes that all positive depth_changes are constants or duplicates like "x" or "c"
             if (op.depth_change > 0 || op.return_type == Op::ReturnType::None) continue;
-            if (op.return_type == Op::ReturnType::Boolean && !IS_BOOLEAN) continue;
+
+            // Select final ops for bit vectors
+            if (op.return_type == Op::ReturnType::Boolean) {
+                if (!IS_BOOLEAN) continue;
+            } else {
+                if (IS_BOOLEAN && FINAL_BOOLEAN) continue;
+            }
 
             if (const int starting_depth = 1 - op.depth_change; starting_depth <= MAX_STACK) {
                 FINAL_OPS[length][starting_depth].push_back(&op);
@@ -239,7 +245,7 @@ int main() {
     // to avoid having to allocate nodes that aren't used
     std::unique_ptr<Node> child;
     for (int n = 1; n <= CACHE_LENGTH; n++) {
-        auto start = high_resolution_clock::now();
+        const auto start = high_resolution_clock::now();
 
         // Cache non-numeric endings first so they win equal length ties
         cache_level(n, false, child);
@@ -249,6 +255,7 @@ int main() {
         printf("Length %d: %zu expressions searched in %.03fms\n", n, cache[n].size(), duration.count());
     }
 
+    const auto start = high_resolution_clock::now();
     for (int n = CACHE_LENGTH; n >= 0; n--) {
         // Start dfs with the op length that first crosses the cache cutoff
         const int min_op_length = CACHE_LENGTH - n + 1;
@@ -257,10 +264,11 @@ int main() {
         }
     }
 
+    const std::chrono::duration<double, std::milli> duration = high_resolution_clock::now() - start;
     if constexpr (MIN_DFS < MAX_LENGTH) {
-        printf("Length %d-%d done\n", MIN_DFS, MAX_LENGTH);
+        printf("Length %d-%d: searched in %.03fms\n", MIN_DFS, MAX_LENGTH, duration.count());
     } else {
-        printf("Length %d done\n", MAX_LENGTH);
+        printf("Length %d: search in %.03fms\n", MAX_LENGTH, duration.count());
     }
 
     return EXIT_SUCCESS;

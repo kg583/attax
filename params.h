@@ -9,7 +9,7 @@
 
 #define MAX_LENGTH 8
 
-// Cache prefixes up to this length before switching to dfs
+// Cache prefixes up to this length before switching to DFS
 #define MAX_CACHE_LENGTH 6
 
 // Include literals where 0 <= n <= MAX_LITERAL
@@ -28,6 +28,11 @@ static constexpr int64_t INPUTS[] = {
 static constexpr int64_t TARGETS[] = {
     4495, 2332880, 177910271, 5076503124
 };
+
+// If TARGETS is a bit vector, consider only boolean ops during DFS
+// Ignored if TARGETS is not a bit vector
+#define FINAL_BOOLEAN false
+
 
 // Empty arrays give the register a default value of 10 for every input
 // Example: static constexpr int64_t initial_x[] = {1, 2, 3, 4};
@@ -77,7 +82,7 @@ static std::vector OPS = {
     Op::unary("|1", parity_sign),
     Op::unary("|2", two_power),
     Op::unary("|5", nth_fib),
-    Op::unary("|6", nth_prime),
+    // Op::unary("|6", nth_prime),
     Op::unary("|a", abs_value),
     Op::unary("|A", ten_power),
     Op::binary("|C", choose),
@@ -86,7 +91,7 @@ static std::vector OPS = {
     Op::binary("|g", gcd),
     Op::binary("|N", int_nth_root),
     Op::binary("|l", lcm),
-    Op::unary("|p", is_prime, Op::ReturnType::Boolean),
+    // Op::unary("|p", is_prime, Op::ReturnType::Boolean),
     Op::unary("|q", int_sqrt),
 
     Op::unary(":~", set_interior),
@@ -109,9 +114,9 @@ static std::vector OPS = {
     Op(":J", square_two),
     Op::binary(":m", next_multiple),
     Op::binary(":N", is_power, Op::ReturnType::Boolean),
-    Op::unary(":p", last_prime),
-    Op::unary(":P", next_prime),
-    Op::unary(":t", totient),
+    // Op::unary(":p", last_prime),
+    // Op::unary(":P", next_prime),
+    // Op::unary(":t", totient),
 
     // Logic
     Op::unary("!", logical_not, Op::ReturnType::Boolean),
