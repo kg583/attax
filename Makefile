@@ -1,6 +1,6 @@
 
 CXX = g++
-CXXFLAGS = -O3 -Wall -Wextra -Wpedantic
+CXXFLAGS = -O3 -Wall -Wextra -Wpedantic -std=c++20
 
 TARGET = attax
 SOURCES = $(wildcard src/*.cpp)
