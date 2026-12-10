@@ -36,6 +36,10 @@ static bool try_apply(const State &parent, const Op &op, const int min_depth, co
 }
 
 static bool extend_node(const Node &parent, const Op &op, const int max_depth, Node &child) {
+    // Is this a register store following a short literal?
+    if (parent.op && parent.op->image.min == parent.op->image.max && parent.op->name.length() == 1 &&
+        (op.name == "X" || op.name == "Y")) return false;
+
     for (size_t k = 0; k < NUM_INPUTS; k++) {
         // Does the op fail or deepen the stack too much?
         if (!try_apply(parent.states[k], op, 0, max_depth, child.states[k])) return false;

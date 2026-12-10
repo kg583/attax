@@ -133,7 +133,7 @@ static std::vector OPS = {
     Op::push("Vm", 0x7ffffffff),
     Op::push("Vu", 0x100000000),
 
-    Op("10", push_one_zero, 2, true),
+    Op("10", push_one_zero, 2, true, Image(0, 0)),
 
     // Macros
     // Op::unary("E|+", digit_sum, Image::Nonnegative),
