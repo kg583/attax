@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -69,7 +70,7 @@ static constexpr std::array<int64_t, {len(INITIAL_Y)}> initial_y = {{{array_str(
         for _ in range(RUNS_PER_TEST):
             start = perf_counter()
             result = subprocess.run(
-                [str(build / "attax")],
+                [str(build / ("attax.exe" if os.name == "nt" else "attax"))],
                 cwd=build,
                 text=True,
                 stdout=subprocess.PIPE,
