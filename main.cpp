@@ -114,14 +114,10 @@ static void init() {
     for (int length = 1; length <= MAX_LENGTH; length++) {
         for (const Op &op : ALL_OPS[length][false]) {
             // Assumes that all positive depth_changes are constants or duplicates like "x" or "c"
-            if (op.depth_change > 0 || op.return_type == Op::ReturnType::None) continue;
+            if (op.depth_change > 0 || op.image == Image::None) continue;
 
-            // Select final ops for bit vectors
-            if (op.return_type == Op::ReturnType::Boolean) {
-                if (!IS_BOOLEAN) continue;
-            } else {
-                if (IS_BOOLEAN && FINAL_BOOLEAN) continue;
-            }
+            // Don't consider ops which cannot reach the target
+            if (MIN_TARGET < op.image.min || MAX_TARGET > op.image.max) continue;
 
             if (const int starting_depth = 1 - op.depth_change; starting_depth <= MAX_STACK) {
                 FINAL_OPS[length][starting_depth].push_back(&op);

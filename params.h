@@ -29,10 +29,6 @@ static constexpr int64_t TARGETS[] = {
     4495, 2332880, 177910271, 5076503124
 };
 
-// If TARGETS is a bit vector, consider only boolean ops during DFS
-// Ignored if TARGETS is not a bit vector
-#define FINAL_BOOLEAN false
-
 
 // Empty arrays give the register a default value of 10 for every input
 // Example: static constexpr int64_t initial_x[] = {1, 2, 3, 4};
@@ -69,7 +65,7 @@ static std::vector OPS = {
     Op::binary("I", bit_and),
     Op::binary("M", bit_or),
     Op::binary("S", bit_xor),
-    Op::unary("J", square),
+    Op::unary("J", square, Image::Nonnegative),
     Op::unary("N", negate),
     Op::binary("t", min),
     Op::binary("T", max),
@@ -79,56 +75,56 @@ static std::vector OPS = {
     Op::binary("|/", div_all),
     Op::binary("|<", shift_left),
     Op::binary("|>", shift_right),
-    Op::unary("|1", parity_sign),
-    Op::unary("|2", two_power),
-    Op::unary("|5", nth_fib),
-    // Op::unary("|6", nth_prime),
-    Op::unary("|a", abs_value),
-    Op::unary("|A", ten_power),
-    Op::binary("|C", choose),
-    Op::unary("|e", is_even, Op::ReturnType::Boolean),
-    Op::unary("|F", factorial),
+    Op::unary("|1", parity_sign, Image::Sign),
+    Op::unary("|2", two_power, Image::Positive),
+    Op::unary("|5", nth_fib, Image::Nonnegative),
+    Op::unary("|6", nth_prime),
+    Op::unary("|a", abs_value, Image::Nonnegative),
+    Op::unary("|A", ten_power, Image::Positive),
+    Op::binary("|C", choose, Image::Nonnegative),
+    Op::unary("|e", is_even, Image::Boolean),
+    Op::unary("|F", factorial, Image::Positive),
     Op::binary("|g", gcd),
-    Op::binary("|N", int_nth_root),
+    Op::binary("|N", int_nth_root, Image::Nonnegative),
     Op::binary("|l", lcm),
-    // Op::unary("|p", is_prime, Op::ReturnType::Boolean),
-    Op::unary("|q", int_sqrt),
+    Op::unary("|p", is_prime, Image::Boolean),
+    Op::unary("|q", int_sqrt, Image::Nonnegative),
 
-    Op::unary(":~", set_interior),
-    Op::binary(":!", coprime, Op::ReturnType::Boolean),
-    Op::binary(":-", abs_diff),
-    Op::binary(":@", get_bit, Op::ReturnType::Boolean),
+    Op::unary(":~", set_interior, Image(-1, INT64_MAX)),
+    Op::binary(":!", coprime, Image::Boolean),
+    Op::binary(":-", abs_diff, Image::Nonnegative),
+    Op::binary(":@", get_bit, Image::Boolean),
     Op::binary(":[", unset_bit),
     Op::binary(":]", set_bit),
     Op::binary("::", toggle_bit),
-    Op::binary(":/", multiplicity),
-    Op::unary(":+", sign),
-    Op::unary(":1", popcount),
+    Op::binary(":/", multiplicity, Image::Nonnegative),
+    Op::unary(":+", sign, Image::Sign),
+    Op::unary(":1", popcount, Image::Nonnegative),
     Op::unary(":2", floor_log_2),
     Op::unary(":A", floor_log_10),
-    // Op::ternary(":b", between, Op::ReturnType::Boolean),
+    // Op::ternary(":b", between, Image::Boolean),
     // Op::ternary(":c", clamp),
-    Op::unary(":C", catalan),
-    Op::unary(":g", low_bit),
-    Op::unary(":G", high_bit),
-    Op(":J", square_two),
+    Op::unary(":C", catalan, Image::Positive),
+    Op::unary(":g", low_bit, Image::Nonnegative),
+    Op::unary(":G", high_bit, Image::Nonnegative),
+    Op{.name = ":J", .op = square_two, .image = Image::Nonnegative},
     Op::binary(":m", next_multiple),
-    Op::binary(":N", is_power, Op::ReturnType::Boolean),
-    // Op::unary(":p", last_prime),
-    // Op::unary(":P", next_prime),
-    // Op::unary(":t", totient),
+    Op::binary(":N", is_power, Image::Boolean),
+    Op::unary(":p", last_prime),
+    Op::unary(":P", next_prime),
+    Op::unary(":t", totient, Image::Positive),
 
     // Logic
-    Op::unary("!", logical_not, Op::ReturnType::Boolean),
-    Op::binary("<", less, Op::ReturnType::Boolean),
-    Op::binary(">", greater, Op::ReturnType::Boolean),
-    Op::binary("=", equal, Op::ReturnType::Boolean),
+    Op::unary("!", logical_not, Image::Boolean),
+    Op::binary("<", less, Image::Boolean),
+    Op::binary(">", greater, Image::Boolean),
+    Op::binary("=", equal, Image::Boolean),
 
     // Registers
     // Op("x", x, 1),
-    // Op{.name = "X", .op = X, .return_type = Op::ReturnType::None},
+    // Op{.name = "X", .op = X, .image = Image::None},
     // Op("y", y, 1),
-    // Op{.name = "Y", .op = Y, .return_type = Op::ReturnType::None},
+    // Op{.name = "Y", .op = Y, .image = Image::None},
 
     // Constants
     Op::push("VB", 0x100),
@@ -140,8 +136,8 @@ static std::vector OPS = {
     Op("10", push_one_zero, 2, true),
 
     // Macros
-    // Op::unary("E|+", digit_sum),
-    // Op::unary("E:*", digit_product),
+    // Op::unary("E|+", digit_sum, Image::Nonnegative),
+    // Op::unary("E:*", digit_product, Image::Nonnegative),
     // Op::ternary("#s%", pow_mod),
     // Op::binary("|5s%", nth_fib_mod),
     // Op::ternary("|Cs%", choose_mod),
@@ -174,6 +170,9 @@ static_assert(initial_y.empty() || std::size(initial_y) == NUM_INPUTS,
 inline bool IS_BOOLEAN = std::ranges::all_of(TARGETS, [](const int64_t target) {
         return match_output(0, target) || match_output(1, target);
     });
+
+inline int64_t MIN_TARGET = std::ranges::min(TARGETS);
+inline int64_t MAX_TARGET = std::ranges::max(TARGETS);
 
 
 #endif

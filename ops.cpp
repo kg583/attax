@@ -6,6 +6,16 @@
 #include "state.h"
 
 
+const Image Image::None = Image(1, 0);
+const Image Image::Boolean = Image(0, 1);
+const Image Image::Sign = Image(-1, 1);
+
+const Image Image::Positive = Image(1, INT64_MAX);
+const Image Image::Nonnegative = Image(0, INT64_MAX);
+const Image Image::Negative = Image(INT64_MIN, -1);
+const Image Image::Nonpositive = Image(INT64_MIN, 0);
+
+
 #define STACK state->stack
 #define DEPTH state->depth
 
@@ -25,7 +35,8 @@ Op Op::push(const std::string &name, const int64_t val, const bool is_numeric) {
         .name = name,
         .op = ::push(val),
         .depth_change = 1,
-        .is_numeric = is_numeric
+        .is_numeric = is_numeric,
+        .image = Image(val, val),
     };
 }
 
@@ -41,10 +52,11 @@ Op Op::tuck(const std::string &name, const int64_t val) {
             return true;
         },
         .depth_change = 1,
+        .image = Image::None,
     };
 }
 
-Op Op::unary(const std::string &name, bool (*op)(int64_t, int64_t&), const ReturnType return_type) {
+Op Op::unary(const std::string &name, bool (*op)(int64_t, int64_t&), const Image image) {
     return Op {
         .name = name,
         .op = [op](State *state) {
@@ -57,11 +69,11 @@ Op Op::unary(const std::string &name, bool (*op)(int64_t, int64_t&), const Retur
             return true;
         },
         .depth_change = 0,
-        .return_type = return_type,
+        .image = image,
     };
 }
 
-Op Op::binary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t&), const ReturnType return_type) {
+Op Op::binary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t&), const Image image) {
     return Op {
         .name = name,
         .op = [op](State *state)
@@ -76,11 +88,11 @@ Op Op::binary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t&), c
             return true;
         },
         .depth_change = -1,
-        .return_type = return_type,
+        .image = image,
     };
 }
 
-Op Op::ternary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t, int64_t&), const ReturnType return_type) {
+Op Op::ternary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t, int64_t&), const Image image) {
     return Op {
         .name = name,
         .op = [op](State *state)
@@ -95,7 +107,7 @@ Op Op::ternary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t, in
             return true;
         },
         .depth_change = -2,
-        .return_type = return_type,
+        .image = image,
     };
 }
 
