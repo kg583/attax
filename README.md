@@ -12,6 +12,8 @@ Edit the search parameters and `inputs`/`targets` in `params.h` and run with:
 make run
 ```
 
+You can benchmark and test with `python3 benchmarks/run.py`. And add tests in `benchmarks/tests.py`.
+
 ## Example
 
 Let's find a formula for checking if a number is prime. Let's say we are given an integer **x**, where 1 <= **x** <= 13, so it only needs to work for integer inputs in those bounds.
