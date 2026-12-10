@@ -3,11 +3,13 @@ CXX = g++
 CXXFLAGS = -O3 -Wall -Wextra -Wpedantic
 
 TARGET = attax
+SOURCES = $(wildcard src/*.cpp)
+HEADERS = params.h $(wildcard src/*.h)
 
 all: $(TARGET)
 
-$(TARGET): main.cpp crammer.cpp ops.cpp params.h state.h
-	$(CXX) $(CXXFLAGS) main.cpp crammer.cpp ops.cpp -o $(TARGET) -lm
+$(TARGET): $(SOURCES) $(HEADERS)
+	$(CXX) -I . -I src $(CXXFLAGS) $(SOURCES) -o $(TARGET) -lm
 
 clean:
 	$(RM) $(TARGET)

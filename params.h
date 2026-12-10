@@ -6,7 +6,7 @@
 #include <string>
 #include "ops.h"
 
-
+// BEGIN PROFILE SETTINGS
 #define MAX_LENGTH 8
 
 // Cache prefixes up to this length before switching to DFS
@@ -15,11 +15,6 @@
 // Include literals where 0 <= n <= MAX_LITERAL
 // Digits 0..9 and A (10) are always enabled
 #define MAX_LITERAL 99
-
-// Prime factorization will not be attempted on values above MAX_FACTOR
-// Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
-#define MAX_FACTOR INT32_MAX
-
 
 static constexpr int64_t INPUTS[] = {
     1, 2, 3, 4
@@ -34,6 +29,11 @@ static constexpr int64_t TARGETS[] = {
 // Example: static constexpr int64_t initial_x[] = {1, 2, 3, 4};
 static constexpr std::array<int64_t, 0> initial_x = {};
 static constexpr std::array<int64_t, 0> initial_y = {};
+// END PROFILE SETTINGS
+
+// Prime factorization will not be attempted on values above MAX_FACTOR
+// Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
+#define MAX_FACTOR INT32_MAX
 
 inline bool match_output(const int64_t actual, const int64_t target) {
     return actual == target;
