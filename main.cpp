@@ -198,7 +198,8 @@ static void cache_level(const int n, const bool numeric, std::unique_ptr<Node> &
 
                 // Already seen
                 child->cache_state_hash();
-                if (!seen.insert(child.get()).second) continue;
+                if (seen.contains(child.get())) continue;
+                if (n < CACHE_LENGTH) seen.insert(child.get());
 
                 // Add the child to its cache level
                 cache[n].push_back(std::move(child));
