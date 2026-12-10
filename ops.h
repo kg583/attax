@@ -2,6 +2,7 @@
 #define DEFS_H
 
 #include <array>
+#include <cstdint>
 #include <functional>
 #include <string>
 
