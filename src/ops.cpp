@@ -117,7 +117,7 @@ bool alter_stack(State *state) {
 
     const int64_t t = STACK[DEPTH - 3];
     STACK[DEPTH - 3] = STACK[DEPTH - 2];
-    STACK[DEPTH - 2] = STACK[DEPTH];
+    STACK[DEPTH - 2] = STACK[DEPTH - 1];
     STACK[DEPTH - 1] = t;
     return true;
 }
