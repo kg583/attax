@@ -406,7 +406,7 @@ bool ten_power(const int64_t a, int64_t &result) {
 
 bool choose(const int64_t a, const int64_t b, int64_t &result) {
     if (1 <= b && b <= a && std::pow(static_cast<long double>(a) / b, b) > INT64_MAX) return false;
-    return choose_mod(a, b, 0, result);
+    return choose_mod(a, b, 0, result) && result >= 0;
 }
 
 bool is_even(const int64_t a, int64_t &result) {
