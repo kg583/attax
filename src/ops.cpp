@@ -191,7 +191,8 @@ bool mul(const int64_t a, const int64_t b, int64_t &result) {
 bool div_floor(const int64_t a, const int64_t b, int64_t &result) {
     if (b == 0 || (a == INT64_MIN && b == -1)) return false;
 
-    result = (a + (a < 0)) / b - (a < 0);
+    result = a / b;
+    if ((a < 0) != (b < 0) && a % b != 0) --result;
     return true;
 }
 
