@@ -123,6 +123,8 @@ static void init() {
             // Don't consider ops which cannot reach the target
             if (MATCHER.monotonic && (MIN_TARGET < op.image.min || MAX_TARGET > op.image.max)) continue;
 
+            if (FINAL_BOOLEAN && typeid(MATCHER) == typeid(Truthy) && op.image != Image::Boolean) continue;
+
             if (const int starting_depth = 1 - op.depth_change; starting_depth <= MAX_STACK) {
                 FINAL_OPS[length][starting_depth].push_back(&op);
             }

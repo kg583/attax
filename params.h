@@ -36,12 +36,15 @@ static constexpr int64_t TARGETS[] = {
 static constexpr auto MATCHER = Default();
 
 inline bool Custom::match(int64_t actual, int64_t target) const {
-    return actual == 69;
+    return actual == target + 69;
 }
 
 // Prime factorization will not be attempted on values above MAX_FACTOR
 // Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
 #define MAX_FACTOR INT32_MAX
+
+// If the MATCHER is Truthy, use only boolean ops at the end of an expression during DFS
+#define FINAL_BOOLEAN false
 
 
 static std::vector OPS = {
