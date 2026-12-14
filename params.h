@@ -17,6 +17,11 @@
 // Digits 0..9 and A (10) are always enabled
 #define MAX_LITERAL 99
 
+// Empty arrays give the register a default value of 10 for every input
+// Example: static constexpr int64_t initial_x[] = {1, 2, 3, 4};
+static constexpr std::array<int64_t, 0> initial_x = {};
+static constexpr std::array<int64_t, 0> initial_y = {};
+
 static constexpr int64_t INPUTS[] = {
     1, 2, 3, 4
 };
@@ -24,21 +29,15 @@ static constexpr int64_t INPUTS[] = {
 static constexpr int64_t TARGETS[] = {
     4495, 2332880, 177910271, 5076503124
 };
+// END PROFILE SETTINGS
 
 // Matcher type for comparing expression output to TARGETS
 // Can be Default(), Truthy(), Mod(n), or Custom() w/ matcher defined below
 static constexpr auto MATCHER = Default();
 
 inline bool Custom::match(int64_t actual, int64_t target) const {
-    return actual == target;
+    return actual == 69;
 }
-
-
-// Empty arrays give the register a default value of 10 for every input
-// Example: static constexpr int64_t initial_x[] = {1, 2, 3, 4};
-static constexpr std::array<int64_t, 0> initial_x = {};
-static constexpr std::array<int64_t, 0> initial_y = {};
-// END PROFILE SETTINGS
 
 // Prime factorization will not be attempted on values above MAX_FACTOR
 // Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
