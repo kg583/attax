@@ -156,7 +156,7 @@ static void init() {
     }
 
     // Initialise hashset
-    root->cache_state_hash();
+    root->cache_hash();
     seen.insert(root);
 
     // Initialise cache
@@ -197,7 +197,7 @@ static void cache_level(const int n, const bool numeric, std::unique_ptr<Node> &
                 }
 
                 // Already seen
-                child->cache_state_hash();
+                child->cache_hash();
                 if (!seen.insert(child.get()).second) continue;
 
                 // Add the child to its cache level

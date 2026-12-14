@@ -50,7 +50,7 @@ std::string ascii_shorten(const int64_t arr[NUM_INPUTS]) {
         return "";
     }
 
-    switch (std::string content = std::string(arr, arr + NUM_INPUTS); content.length()) {
+    switch (const std::string content = std::string(arr, arr + NUM_INPUTS); content.length()) {
         case 0: return "";
         case 1: return "'" + content;
         case 2: return "." + content;

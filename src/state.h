@@ -16,34 +16,16 @@ public:
     int64_t x = 10;
     int64_t y = 10;
 
-    bool operator==(const State &other) const {
+    bool operator==(const State &other) const noexcept {
         return depth == other.depth &&
         x == other.x && y == other.y &&
         memcmp(stack, other.stack, depth * sizeof stack[0]) == 0;
     }
 
     [[nodiscard]]
-    bool matches_target(const int64_t target) const {
+    bool matches_target(const int64_t target) const noexcept {
         return depth == 1 && match_output(stack[depth - 1], target);
     }
-
-    struct Hash {
-        size_t operator()(const std::array<State, NUM_INPUTS> &states) const noexcept {
-            const std::hash<int64_t> hash_value{};
-            size_t hash = 0;
-
-            for (size_t i = 0; i < NUM_INPUTS; i++) {
-                const auto & [stack, depth, x, y] = states[i];
-                hash = 31 * hash + hash_value(depth);
-                for (size_t j = 0; j < depth; j++) {
-                    hash = 31 * hash + hash_value(stack[j]);
-                }
-                hash = 31 * hash + hash_value(x);
-                hash = 31 * hash + hash_value(y);
-            }
-            return hash;
-        }
-    };
 };
 
 
@@ -55,7 +37,7 @@ public:
     const Op *op = nullptr;
 
     [[nodiscard]]
-    bool matches_targets() const {
+    bool matches_targets() const noexcept {
         for (size_t k = 0; k < NUM_INPUTS; k++) {
             if (!states[k].matches_target(TARGETS[k])) {
                 return false;
@@ -65,13 +47,25 @@ public:
         return true;
     }
 
-    void cache_state_hash() {
-        state_hash = State::Hash{}(states);
+    void cache_hash() noexcept {
+        hash = 0;
+
+        for (size_t i = 0; i < NUM_INPUTS; i++) {
+            constexpr std::hash<int64_t> hash_value{};
+            const auto & [stack, depth, x, y] = states[i];
+
+            hash = 31 * hash + hash_value(depth);
+            for (size_t j = 0; j < depth; j++) {
+                hash = 31 * hash + hash_value(stack[j]);
+            }
+            hash = 31 * hash + hash_value(x);
+            hash = 31 * hash + hash_value(y);
+        }
     }
 
     struct Hash {
         size_t operator()(const Node *node) const noexcept {
-            return node->state_hash;
+            return node->hash;
         }
     };
 
@@ -82,7 +76,7 @@ public:
     };
 
 private:
-    size_t state_hash = 0;
+    size_t hash = 0;
 };
 
 
