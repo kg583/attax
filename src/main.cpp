@@ -121,7 +121,7 @@ static void init() {
             if (op.depth_change > 0 || op.image == Image::None) continue;
 
             // Don't consider ops which cannot reach the target
-            if (MIN_TARGET < op.image.min || MAX_TARGET > op.image.max) continue;
+            if (MATCHER.monotonic && (MIN_TARGET < op.image.min || MAX_TARGET > op.image.max)) continue;
 
             if (const int starting_depth = 1 - op.depth_change; starting_depth <= MAX_STACK) {
                 FINAL_OPS[length][starting_depth].push_back(&op);

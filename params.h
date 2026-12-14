@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <array>
 #include <string>
+#include "match.h"
 #include "ops.h"
 
 // BEGIN PROFILE SETTINGS
@@ -24,6 +25,14 @@ static constexpr int64_t TARGETS[] = {
     4495, 2332880, 177910271, 5076503124
 };
 
+// Matcher type for comparing expression output to TARGETS
+// Can be Default(), Truthy(), Mod(n), or Custom() w/ matcher defined below
+static constexpr auto MATCHER = Default();
+
+inline bool Custom::match(int64_t actual, int64_t target) const {
+    return actual == target;
+}
+
 
 // Empty arrays give the register a default value of 10 for every input
 // Example: static constexpr int64_t initial_x[] = {1, 2, 3, 4};
@@ -35,9 +44,6 @@ static constexpr std::array<int64_t, 0> initial_y = {};
 // Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
 #define MAX_FACTOR INT32_MAX
 
-inline bool match_output(const int64_t actual, const int64_t target) {
-    return actual == target;
-}
 
 static std::vector OPS = {
     // Stack
@@ -145,7 +151,7 @@ static std::vector OPS = {
     // Op::binary(":Cs%", catalan_mod),
 };
 
-inline size_t NUM_OPS = std::size(OPS);
+static size_t NUM_OPS = std::size(OPS);
 
 
 static_assert(MAX_LENGTH >= 1, "MAX_LENGTH must be at least 1");
@@ -156,7 +162,7 @@ static_assert(MAX_LITERAL <= INT64_MAX,
 
 #define NUM_INPUTS std::size(INPUTS)
 static_assert(std::size(TARGETS) == NUM_INPUTS,
-              "Input array length doesn't match target array length");
+              "INPUTS length doesn't match TARGETS length");
 static_assert(initial_x.empty() || std::size(initial_x) == NUM_INPUTS,
               "initial_x must be empty or have one value per input");
 static_assert(initial_y.empty() || std::size(initial_y) == NUM_INPUTS,
@@ -167,12 +173,9 @@ static_assert(initial_y.empty() || std::size(initial_y) == NUM_INPUTS,
 #define CACHE_LENGTH (MAX_CACHE_LENGTH < MAX_LENGTH ? MAX_CACHE_LENGTH : MAX_LENGTH - 1)
 #define MIN_DFS (CACHE_LENGTH + 1)
 
-inline bool IS_BOOLEAN = std::ranges::all_of(TARGETS, [](const int64_t target) {
-        return match_output(0, target) || match_output(1, target);
-    });
 
-inline int64_t MIN_TARGET = std::ranges::min(TARGETS);
-inline int64_t MAX_TARGET = std::ranges::max(TARGETS);
+static constexpr int64_t MIN_TARGET = std::ranges::min(TARGETS);
+static constexpr int64_t MAX_TARGET = std::ranges::max(TARGETS);
 
 
 #endif

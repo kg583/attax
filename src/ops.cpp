@@ -198,7 +198,7 @@ bool div_floor(const int64_t a, const int64_t b, int64_t &result) {
 bool mod(const int64_t a, const int64_t b, int64_t &result) {
     if (b == 0 || (a == INT64_MIN && b == -1)) return false;
 
-    result = a % b;
+    result = a % std::abs(b);
     return true;
 }
 
