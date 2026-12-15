@@ -35,8 +35,12 @@ static constexpr int64_t TARGETS[] = {
 // Can be Default(), Truthy(), Mod(n), or Custom() w/ matcher defined below
 static constexpr auto MATCHER = Default();
 
+inline int64_t Custom::transform(int64_t val) const {
+    return val;
+}
+
 inline bool Custom::match(int64_t actual, int64_t target) const {
-    return actual == target + 69;
+    return transform(actual) == transform(target);
 }
 
 // Prime factorization will not be attempted on values above MAX_FACTOR

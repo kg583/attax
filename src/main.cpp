@@ -46,7 +46,8 @@ static bool extend_node(const Node &parent, const Op &op, const int max_depth, N
 
         // Does the op irrecoverably collapse distinct values?
         for (size_t j = 0; j < k; j++) {
-            if (TARGETS[j] != TARGETS[k] && child.states[j] == child.states[k]) return false;
+            if (MATCHER.transform(TARGETS[j]) != MATCHER.transform(TARGETS[k]) &&
+                child.states[j] == child.states[k]) return false;
         }
     }
 

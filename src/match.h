@@ -7,8 +7,13 @@ public:
     const bool monotonic = true;
 
     [[nodiscard]]
+    int64_t transform(const int64_t val) const {
+        return val;
+    }
+
+    [[nodiscard]]
     bool match(const int64_t actual, const int64_t target) const {
-        return actual == target;
+        return transform(actual) == transform(target);
     }
 };
 
@@ -19,8 +24,8 @@ public:
     const bool monotonic = false;
 
     [[nodiscard]]
-    bool match(const int64_t actual, const int64_t target) const {
-        return (actual != 0) == (target != 0);
+    int64_t transform(const int64_t val) const {
+        return val != 0;
     }
 };
 
@@ -32,14 +37,17 @@ public:
     constexpr explicit Mod(const int64_t n) : n(n) {}
 
     [[nodiscard]]
-    bool match(const int64_t actual, const int64_t target) const {
-        return actual % n == target % n;
+    int64_t transform(const int64_t val) const {
+        return val % n;
     }
 };
 
 class Custom : public Matcher {
 public:
     const bool monotonic = false;
+
+    [[nodiscard]]
+    int64_t transform(int64_t val) const;
 
     [[nodiscard]]
     bool match(int64_t actual, int64_t target) const;
