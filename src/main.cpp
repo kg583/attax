@@ -44,6 +44,9 @@ static bool extend_node(const Node &parent, const Op &op, const int max_depth, N
         // Does the op fail or deepen the stack too much?
         if (!try_apply(parent.states[k], op, 0, max_depth, child.states[k])) return false;
 
+        // Did the op yield an out-of-range value?
+        if (MIN_VALUE > child.states[k].top() || MAX_VALUE < child.states[k].top()) return false;
+
         // Does the op irrecoverably collapse distinct values?
         for (size_t j = 0; j < k; j++) {
             if (typeid(MATCHER) != typeid(Custom) && MATCHER.transform(TARGETS[j]) != MATCHER.transform(TARGETS[k]) &&

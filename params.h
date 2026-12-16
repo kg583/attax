@@ -36,17 +36,22 @@ static constexpr int64_t TARGETS[] = {
 // Can be Default(), Truthy(), Mod(n), or Custom() w/ matcher defined below
 static constexpr auto MATCHER = Default();
 
-inline int64_t Custom::transform(int64_t val) const {
+constexpr int64_t Custom::transform(int64_t val) const {
     return val;
 }
 
-inline bool Custom::match(int64_t actual, int64_t target) const {
+constexpr bool Custom::match(int64_t actual, int64_t target) const {
     return transform(actual) == transform(target);
 }
 
 // Prime factorization will not be attempted on values above MAX_FACTOR
 // Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
 #define MAX_FACTOR INT32_MAX
+
+// Discard any expressions yielding an intermediate value MIN_VALUE <= x <= MAX_VALUE
+// These constraints are *not* applied to the final value of an expression during DFS
+#define MIN_VALUE INT64_MIN
+#define MAX_VALUE INT64_MAX
 
 // If the MATCHER is Truthy, use only boolean ops at the end of an expression during DFS
 #define FINAL_BOOLEAN false
@@ -183,6 +188,11 @@ static_assert(initial_y.empty() || std::size(initial_y) == NUM_INPUTS,
 
 static constexpr int64_t MIN_TARGET = std::ranges::min(TARGETS);
 static constexpr int64_t MAX_TARGET = std::ranges::max(TARGETS);
+
+static_assert(MATCHER.monotonic && MATCHER.transform(MIN_TARGET) >= MATCHER.transform(MIN_VALUE),
+    "MIN_VALUE bound makes at least one target unreachable");
+static_assert(MATCHER.monotonic && MATCHER.transform(MAX_TARGET) <= MATCHER.transform(MAX_VALUE),
+    "MAX_VALUE bound makes at least one target unreachable");
 
 
 #endif

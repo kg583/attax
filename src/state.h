@@ -23,8 +23,13 @@ public:
     }
 
     [[nodiscard]]
+    int64_t top() const {
+        return stack[depth - 1];
+    }
+
+    [[nodiscard]]
     bool matches_target(const int64_t target) const noexcept {
-        return depth == 1 && MATCHER.match(stack[depth - 1], target);
+        return depth == 1 && MATCHER.match(top(), target);
     }
 };
 
