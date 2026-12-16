@@ -2,6 +2,7 @@
 #define PARAMS_H
 
 #include <stdint.h>
+#include <algorithm>
 #include <array>
 #include <string>
 #include "match.h"
