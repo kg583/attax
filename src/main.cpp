@@ -161,11 +161,11 @@ static void init() {
         state.stack[0] = INPUTS[i];
 
         if constexpr (USE_CURRENT) state._ = INPUTS[i];
-        if constexpr (!initial_x.empty()) {
-            state.x = initial_x[i];
+        if constexpr (!INITIAL_X.empty()) {
+            state.x = INITIAL_X[i];
         }
-        if constexpr (!initial_y.empty()) {
-            state.y = initial_y[i];
+        if constexpr (!INITIAL_Y.empty()) {
+            state.y = INITIAL_Y[i];
         }
     }
 
@@ -183,9 +183,12 @@ static void print_init() {
     printf("Searching expressions up to length %d, caching up to length %d.\n", MAX_LENGTH, CACHE_LENGTH);
     putchar('\n');
 
-    printf("%d ops enabled, including%s integer literals <= %d.\n",
-        total_ops, max_depth_change == -2 ? " ternaries and" : "", MAX_LITERAL);
-    printf("Factorization enabled for values <= %d.\n", MAX_FACTOR);
+    printf("%d ops enabled, including integer literals <= %d.\n", total_ops, MAX_LITERAL);
+    putchar('\n');
+
+    printf("Factorization enabled for values <= %ld.\n", MAX_FACTOR);
+    printf("Intermediate values restricted to %ld <= x <= %ld.\n", MIN_VALUE, MAX_VALUE);
+    putchar('\n');
     putchar('\n');
 }
 

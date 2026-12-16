@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -11,36 +12,7 @@ ROOT = Path(__file__).parent.parent
 RUNS_PER_TEST = 3
 
 
-def array_str(lst):
-    return ", ".join(map(str, lst))
-
-
-def run_test(
-    *,
-    MAX_LENGTH,
-    MAX_CACHE_LENGTH,
-    INPUTS,
-    TARGETS,
-    BEST_SOLUTION,
-    MAX_LITERAL=10,
-    INITIAL_X=(),
-    INITIAL_Y=(),
-):
-    settings = f"""#define MAX_LENGTH {MAX_LENGTH}
-#define MAX_CACHE_LENGTH {MAX_CACHE_LENGTH}
-#define MAX_LITERAL {MAX_LITERAL}
-static constexpr int64_t INPUTS[] = {{{array_str(INPUTS)}}};
-static constexpr int64_t TARGETS[] = {{{array_str(TARGETS)}}};
-static constexpr std::array<int64_t, {len(INITIAL_X)}> initial_x = {{{array_str(INITIAL_X)}}};
-static constexpr std::array<int64_t, {len(INITIAL_Y)}> initial_y = {{{array_str(INITIAL_Y)}}};
-"""
-
-    status = (
-        "Mapping on ",
-        "Searching expressions ",
-        "Factorization enabled ",
-        "Length ",
-    )
+def run_test(*, BEST_SOLUTION, **kwargs):
     expected_length = len(BEST_SOLUTION)
     elapsed = 0.0
     passed = True
@@ -53,9 +25,17 @@ static constexpr std::array<int64_t, {len(INITIAL_Y)}> initial_y = {{{array_str(
         shutil.copyfile(ROOT / "params.h", build / "params.h")
 
         params = build / "params.h"
-        before, rest = params.read_text().split("// BEGIN PROFILE SETTINGS\n", 1)
-        _, after = rest.split("// END PROFILE SETTINGS\n", 1)
-        params.write_text(before + settings + after, encoding="utf-8")
+        contents = params.read_text()
+        for k, v in kwargs.items():
+            contents = re.sub(r"^(#define) (%s) .*$" % k,
+                              r"\1 \2 %s" % v,
+                              contents, flags=re.MULTILINE)
+
+            contents = re.sub(r"^(.*?) (%s(\[\])?) = (.*?|\{[\s\S]*?\});" % k,
+                              r"\1 \2 = %s;" % str(v).translate({91: "{", 93: "}"}),
+                              contents, flags=re.MULTILINE)
+
+        params.write_text(contents, encoding="utf-8")
 
         # Build
         subprocess.run(
@@ -79,9 +59,8 @@ static constexpr std::array<int64_t, {len(INITIAL_Y)}> initial_y = {{{array_str(
             elapsed += perf_counter() - start
 
             solutions = [
-                line
-                for line in result.stdout.splitlines()
-                if line and not line.startswith(status) and " ops enabled, " not in line
+                line for line in result.stdout.split("\n\n")[-1].splitlines()
+                if line and not line.startswith("Length ")
             ]
 
             is_shorter = any(len(solution) < expected_length for solution in solutions)

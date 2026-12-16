@@ -8,7 +8,9 @@
 #include "match.h"
 #include "ops.h"
 
-// BEGIN PROFILE SETTINGS
+
+/* Standard settings */
+
 #define MAX_LENGTH 8
 
 // Cache prefixes up to this length before switching to DFS
@@ -18,13 +20,9 @@
 // Digits 0..9 and A (10) are always enabled
 #define MAX_LITERAL 99
 
-// Empty arrays give the register a default value of 10 for every input
-// Example: static constexpr int64_t initial_x[] = {1, 2, 3, 4};
-static constexpr std::array<int64_t, 0> initial_x = {};
-static constexpr std::array<int64_t, 0> initial_y = {};
-
 // Whether _ is set to each input value
 #define USE_CURRENT true
+
 static constexpr int64_t INPUTS[] = {
     1, 2, 3, 4
 };
@@ -32,7 +30,14 @@ static constexpr int64_t INPUTS[] = {
 static constexpr int64_t TARGETS[] = {
     4495, 2332880, 177910271, 5076503124
 };
-// END PROFILE SETTINGS
+
+// Initial register values for each input; leave empty for no initialization
+// Example: static constexpr std::array<int64_t, 4> INITIAL_X[] = {1, 2, 3, 4};
+static constexpr std::array<int64_t, 0> INITIAL_X = {};
+static constexpr std::array<int64_t, 0> INITIAL_Y = {};
+
+
+/* Matcher settings */
 
 // Matcher type for comparing expression output to TARGETS
 // Can be Default(), Truthy(), Mod(n), or Custom() w/ matcher defined below
@@ -45,6 +50,9 @@ constexpr int64_t Custom::transform(int64_t val) const {
 constexpr bool Custom::match(int64_t actual, int64_t target) const {
     return transform(actual) == transform(target);
 }
+
+
+/* Speed settings (may discard useful expressions) */
 
 // Prime factorization will not be attempted on values above MAX_FACTOR
 // Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
@@ -177,10 +185,10 @@ static_assert(MAX_LITERAL <= INT64_MAX,
 #define NUM_INPUTS std::size(INPUTS)
 static_assert(std::size(TARGETS) == NUM_INPUTS,
               "INPUTS length doesn't match TARGETS length");
-static_assert(initial_x.empty() || std::size(initial_x) == NUM_INPUTS,
-              "initial_x must be empty or have one value per input");
-static_assert(initial_y.empty() || std::size(initial_y) == NUM_INPUTS,
-              "initial_y must be empty or have one value per input");
+static_assert(INITIAL_X.empty() || INITIAL_X.size() == NUM_INPUTS,
+              "INITIAL_X must be empty or have one value per input");
+static_assert(INITIAL_Y.empty() || INITIAL_Y.size() == NUM_INPUTS,
+              "INITIAL_Y must be empty or have one value per input");
 
 #define MAX_STACK (MAX_LENGTH + 1)
 // The final length doesn't need caching and can do execs one at a time and compare to output
@@ -191,9 +199,9 @@ static_assert(initial_y.empty() || std::size(initial_y) == NUM_INPUTS,
 static constexpr int64_t MIN_TARGET = std::ranges::min(TARGETS);
 static constexpr int64_t MAX_TARGET = std::ranges::max(TARGETS);
 
-static_assert(MATCHER.monotonic && MATCHER.transform(MIN_TARGET) >= MATCHER.transform(MIN_VALUE),
+static_assert(!MATCHER.monotonic || MATCHER.transform(MIN_TARGET) >= MATCHER.transform(MIN_VALUE),
     "MIN_VALUE bound makes at least one target unreachable");
-static_assert(MATCHER.monotonic && MATCHER.transform(MAX_TARGET) <= MATCHER.transform(MAX_VALUE),
+static_assert(!MATCHER.monotonic || MATCHER.transform(MAX_TARGET) <= MATCHER.transform(MAX_VALUE),
     "MAX_VALUE bound makes at least one target unreachable");
 
 
