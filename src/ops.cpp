@@ -112,6 +112,10 @@ Op Op::ternary(const std::string &name, bool (*op)(int64_t, int64_t, int64_t, in
 }
 
 
+bool current(State* state) {
+    return push(state->_)(state);
+}
+
 bool alter_stack(State *state) {
     if (DEPTH < 3) return false;
 

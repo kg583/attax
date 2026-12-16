@@ -13,6 +13,7 @@ public:
     int64_t stack[MAX_STACK];
     uint8_t depth = 0;
 
+    int64_t _ = 10;
     int64_t x = 10;
     int64_t y = 10;
 
@@ -57,12 +58,13 @@ public:
 
         for (size_t i = 0; i < NUM_INPUTS; i++) {
             constexpr std::hash<int64_t> hash_value{};
-            const auto & [stack, depth, x, y] = states[i];
+            const auto & [stack, depth, _, x, y] = states[i];
 
             hash = 31 * hash + hash_value(depth);
             for (size_t j = 0; j < depth; j++) {
                 hash = 31 * hash + hash_value(stack[j]);
             }
+            hash = 31 * hash + hash_value(_);
             hash = 31 * hash + hash_value(x);
             hash = 31 * hash + hash_value(y);
         }

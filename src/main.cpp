@@ -93,6 +93,12 @@ static void init() {
     ALL_OPS[1][false].push_back(Op::push("A", 10));
     total_ops++;
 
+    // Conditionally include "_"
+    if constexpr (USE_CURRENT) {
+        ALL_OPS[1][false].push_back(Op("_", current, 1));
+        total_ops++;
+    }
+
     // Build ops
     for (const Op &op : OPS) {
         if (LENGTH <= MAX_LENGTH) {
@@ -153,6 +159,8 @@ static void init() {
         State &state = root->states[i];
         state.depth = 1;
         state.stack[0] = INPUTS[i];
+
+        if constexpr (USE_CURRENT) state._ = INPUTS[i];
         if constexpr (!initial_x.empty()) {
             state.x = initial_x[i];
         }

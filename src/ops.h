@@ -48,6 +48,7 @@ public:
 };
 
 
+bool current(State *state);
 bool alter_stack(State *state);
 bool both_copy(State *state);
 bool copy(State *state);

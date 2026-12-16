@@ -23,6 +23,8 @@
 static constexpr std::array<int64_t, 0> initial_x = {};
 static constexpr std::array<int64_t, 0> initial_y = {};
 
+// Whether _ is set to each input value
+#define USE_CURRENT true
 static constexpr int64_t INPUTS[] = {
     1, 2, 3, 4
 };
@@ -48,7 +50,7 @@ constexpr bool Custom::match(int64_t actual, int64_t target) const {
 // Factorization *can* be done over the entire signed 64-bit range, but may be abysmally slow
 #define MAX_FACTOR INT32_MAX
 
-// Discard any expressions yielding an intermediate value MIN_VALUE <= x <= MAX_VALUE
+// Discard any expressions yielding an intermediate value not satisfying MIN_VALUE <= x <= MAX_VALUE
 // These constraints are *not* applied to the final value of an expression during DFS
 #define MIN_VALUE INT64_MIN
 #define MAX_VALUE INT64_MAX
