@@ -35,6 +35,9 @@ def run_test(*, BEST_SOLUTION, **kwargs):
                               r"\1 \2 = %s;" % str(v).translate({91: "{", 93: "}"}),
                               contents, flags=re.MULTILINE)
 
+        for disable in kwargs.get("DISABLE", []):
+            contents = re.sub(r'(?=Op.*"%s")' % re.escape(disable), "// ", contents, count=1)
+
         params.write_text(contents, encoding="utf-8")
 
         # Build
