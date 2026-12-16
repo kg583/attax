@@ -62,7 +62,7 @@ static std::vector OPS = {
     Op("a", alter_stack, 0),
     Op("b", both_copy, 2),
     Op("c", copy, 1),
-    Op("d", discard, -1),
+    // Op("d", discard, -1),
     Op("n", next, 1),
     Op("[", under, 1),
     Op::tuck("O", 1),
