@@ -201,9 +201,21 @@ bool div_floor(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool mod(const int64_t a, const int64_t b, int64_t &result) {
-    if (b == 0 || (a == INT64_MIN && b == -1)) return false;
+    if (b == 0) {
+        result = a;
+        return true;
+    }
 
-    result = a % std::abs(b);
+    // Handle a == INT64_MIN case
+    result = b == -1 ? 0 : a % b;
+
+    if (result < 0) {
+        if (b < INT64_MIN - result) return false;
+        result += b;
+        // TODO: switch above to this once fix gets merged
+        // // result += std::abs(b); without having to call overflow-checking abs
+        // result = b < 0 ? result - b : result + b;
+    }
     return true;
 }
 
