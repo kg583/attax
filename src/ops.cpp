@@ -224,8 +224,7 @@ bool dec(const int64_t a, int64_t &result) {
 }
 
 bool halve(const int64_t a, int64_t &result) {
-    result = a / 2;
-    return true;
+    return div_floor(a, 2, result);
 }
 
 bool unhalve(const int64_t a, int64_t &result) {
