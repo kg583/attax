@@ -7,7 +7,7 @@ public:
     const bool monotonic = true;
 
     [[nodiscard]]
-    constexpr int64_t transform(const int64_t val) const {
+    virtual constexpr int64_t transform(const int64_t val) const {
         return val;
     }
 
