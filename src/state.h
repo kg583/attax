@@ -29,8 +29,17 @@ public:
     }
 
     [[nodiscard]]
-    bool matches_target(const int64_t target) const noexcept {
-        return depth == 1 && MATCHER.match(top(), target);
+    bool try_op(const State &parent, const Op *op, const int min_depth, const int max_depth) {
+        if (const int new_depth = depth + op->depth_change;
+            new_depth < min_depth || new_depth > max_depth) return false;
+
+        *this = parent;
+        return op->op(this);
+    }
+
+    [[nodiscard]]
+    bool matches_target(const std::function<bool(int64_t, int64_t)> &match, const int64_t target) const noexcept {
+        return depth == 1 && match(top(), target);
     }
 };
 
@@ -43,9 +52,9 @@ public:
     const Op *op = nullptr;
 
     [[nodiscard]]
-    bool matches_targets() const noexcept {
+    bool matches_targets(const std::function<bool(int64_t, int64_t)> &match) const noexcept {
         for (size_t k = 0; k < NUM_INPUTS; k++) {
-            if (!states[k].matches_target(TARGETS[k])) {
+            if (!states[k].matches_target(match, TARGETS[k])) {
                 return false;
             }
         }
@@ -70,6 +79,24 @@ public:
         }
     }
 
+    void print() const noexcept {
+        parent->print(op);
+        putchar('\n');
+    }
+
+    bool print(const Op *curr) const noexcept {
+        if (parent) {
+            const bool was_number = parent->print(op);
+            if (was_number && curr->is_numeric) {
+                putchar(' ');
+            }
+
+            fputs(curr->name.c_str(), stdout);
+            return curr->is_numeric;
+        }
+        return false;
+    }
+
     struct Hash {
         size_t operator()(const Node *node) const noexcept {
             return node->hash;
@@ -85,9 +112,6 @@ public:
 private:
     size_t hash = 0;
 };
-
-
-typedef std::array<std::vector<std::unique_ptr<Node>>, CACHE_LENGTH + 1> Cache;
 
 
 #endif

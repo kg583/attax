@@ -3,10 +3,9 @@
 
 #include <stdint.h>
 #include <algorithm>
-#include <array>
 #include <string>
-#include "match.h"
 #include "ops.h"
+#include "util.h"
 
 
 /* Standard settings */
@@ -23,31 +22,35 @@
 // Whether _ is set to each input value
 #define USE_CURRENT true
 
-static constexpr int64_t INPUTS[] = {
+static constexpr auto INPUTS = Array(
     1, 2, 3, 4
-};
+);
 
-static constexpr int64_t TARGETS[] = {
+static constexpr auto TARGETS = Array(
     4495, 2332880, 177910271, 5076503124
-};
+);
+
+// Initial stack contents below each input
+static constexpr auto INITIAL_STACK = Array();
+
+// Initial register contents
 
 // Initial register values for each input; leave empty for no initialization
-// Example: static constexpr std::array<int64_t, 4> INITIAL_X[] = {1, 2, 3, 4};
-static constexpr std::array<int64_t, 0> INITIAL_X = {};
-static constexpr std::array<int64_t, 0> INITIAL_Y = {};
+// Example: static constexpr auto INITIAL_X = Array(1, 2, 3, 4);
+static constexpr auto INITIAL_X = Array();
+static constexpr auto INITIAL_Y = Array();
 
 
 /* Matcher settings */
 
-// Matcher type for comparing expression output to TARGETS
-// Can be Default(), Truthy(), Mod(n), or Custom() w/ matcher defined below
-static constexpr auto MATCHER = Default();
+// Whether to use a custom matcher defined below
+#define CUSTOM_MATCHER false
 
-constexpr int64_t Custom::transform(int64_t val) const {
+static constexpr int64_t transform(int64_t val) {
     return val;
 }
 
-constexpr bool Custom::match(int64_t actual, int64_t target) const {
+static constexpr bool match(int64_t actual, int64_t target) {
     return transform(actual) == transform(target);
 }
 
@@ -63,7 +66,7 @@ constexpr bool Custom::match(int64_t actual, int64_t target) const {
 #define MIN_VALUE INT64_MIN
 #define MAX_VALUE INT64_MAX
 
-// If the MATCHER is Truthy, use only boolean ops at the end of an expression during DFS
+// Use only boolean ops at the end of an expression during DFS (for boolean targets)
 #define FINAL_BOOLEAN false
 
 
@@ -173,8 +176,6 @@ static std::vector OPS = {
     // Op::binary(":Cs%", catalan_mod),
 };
 
-static size_t NUM_OPS = std::size(OPS);
-
 
 static_assert(MAX_LENGTH >= 1, "MAX_LENGTH must be at least 1");
 static_assert(MAX_CACHE_LENGTH >= 0, "MAX_CACHE_LENGTH must be non-negative");
@@ -182,26 +183,23 @@ static_assert(MAX_LITERAL >= 10, "Digits 0..9 and A (10) are always enabled");
 static_assert(MAX_LITERAL <= INT64_MAX,
     "MAX_LITERAL > INT64_MAX, this is not allowed as the calculations use int64_t");
 
-#define NUM_INPUTS std::size(INPUTS)
-static_assert(std::size(TARGETS) == NUM_INPUTS,
+#define NUM_INPUTS INPUTS.size()
+static_assert(TARGETS.size() == NUM_INPUTS,
               "INPUTS length doesn't match TARGETS length");
-static_assert(INITIAL_X.empty() || INITIAL_X.size() == NUM_INPUTS,
+static_assert(INITIAL_X.size() == NUM_INPUTS || INITIAL_X.empty(),
               "INITIAL_X must be empty or have one value per input");
-static_assert(INITIAL_Y.empty() || INITIAL_Y.size() == NUM_INPUTS,
+static_assert(INITIAL_Y.size() == NUM_INPUTS || INITIAL_Y.empty(),
               "INITIAL_Y must be empty or have one value per input");
 
 #define MAX_STACK (MAX_LENGTH + 1)
-// The final length doesn't need caching and can do execs one at a time and compare to output
-#define CACHE_LENGTH (MAX_CACHE_LENGTH < MAX_LENGTH ? MAX_CACHE_LENGTH : MAX_LENGTH - 1)
-#define MIN_DFS (CACHE_LENGTH + 1)
 
 
-static constexpr int64_t MIN_TARGET = std::ranges::min(TARGETS);
-static constexpr int64_t MAX_TARGET = std::ranges::max(TARGETS);
+static int64_t MIN_TARGET = std::ranges::min(TARGETS);
+static int64_t MAX_TARGET = std::ranges::max(TARGETS);
 
-static_assert(!MATCHER.monotonic || MATCHER.transform(MIN_TARGET) >= MATCHER.transform(MIN_VALUE),
+static_assert(!CUSTOM_MATCHER || transform(MIN_TARGET) >= transform(MIN_VALUE),
     "MIN_VALUE bound makes at least one target unreachable");
-static_assert(!MATCHER.monotonic || MATCHER.transform(MAX_TARGET) <= MATCHER.transform(MAX_VALUE),
+static_assert(!CUSTOM_MATCHER || transform(MAX_TARGET) <= transform(MAX_VALUE),
     "MAX_VALUE bound makes at least one target unreachable");
 
 

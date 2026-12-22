@@ -36,7 +36,7 @@ class Op {
 public:
     const std::string name;
     const std::function<bool(State*)> op;
-    const int8_t depth_change = 0;
+    const int depth_change = 0;
     const bool is_numeric = false;
     const Image image = Image();
 
