@@ -15,7 +15,6 @@ clean:
 	$(RM) $(TARGET)
 
 run:
-	$(MAKE) clean
 	$(MAKE) $(TARGET)
 	./$(TARGET)
 
