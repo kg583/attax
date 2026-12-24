@@ -370,11 +370,15 @@ bool div_all(int64_t a, int64_t b, int64_t &result) {
 }
 
 bool shift_left(const int64_t a, const int64_t b, int64_t &result) {
+    if (std::abs(b) > 63) return false;
+
     result = b >= 0 ? a * (1 << b) : a / (1 << -b);
     return true;
 }
 
 bool shift_right(const int64_t a, const int64_t b, int64_t &result) {
+    if (std::abs(b) > 63) return false;
+
     result = b >= 0 ? a / (1 << b) : a * (1 << -b);
     return true;
 }
@@ -501,21 +505,29 @@ bool abs_diff(const int64_t a, const int64_t b, int64_t &result) {
 }
 
 bool get_bit(const int64_t a, const int64_t b, int64_t &result) {
+    if (std::abs(b) > 63) return false;
+
     result = (a >> b) & 1;
     return true;
 }
 
 bool unset_bit(const int64_t a, const int64_t b, int64_t &result) {
+    if (std::abs(b) > 63) return false;
+
     result = a & ~(1 << b);
     return true;
 }
 
 bool set_bit(const int64_t a, const int64_t b, int64_t &result) {
+    if (std::abs(b) > 63) return false;
+
     result = a | (1 << b);
     return true;
 }
 
 bool toggle_bit(const int64_t a, const int64_t b, int64_t &result) {
+    if (std::abs(b) > 63) return false;
+
     result = a ^ (1 << b);
     return true;
 }
