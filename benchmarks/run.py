@@ -27,16 +27,26 @@ def run_test(*, BEST_SOLUTION, **kwargs):
         params = build / "params.h"
         contents = params.read_text()
         for k, v in kwargs.items():
-            contents = re.sub(r"^(#define) (%s) .*$" % k,
-                              r"\1 \2 %s" % v,
-                              contents, flags=re.MULTILINE)
+            if isinstance(v, list):
+                values = ", ".join(map(str, v))
+                contents = re.sub(
+                    r"^(static constexpr auto %s = Array\()[^;]*(\);)" % k,
+                    r"\1 %s \2;" % values,
+                    contents,
+                    flags=re.MULTILINE,
+                )
 
-            contents = re.sub(r"^(.*?) (%s(\[\])?) = (.*?|\{[\s\S]*?\});" % k,
-                              r"\1 \2 = %s;" % str(v).translate({91: "{", 93: "}"}),
-                              contents, flags=re.MULTILINE)
+            contents = re.sub(
+                r"^(#define) (%s) .*$" % k,
+                r"\1 \2 %s" % v,
+                contents,
+                flags=re.MULTILINE,
+            )
 
         for disable in kwargs.get("DISABLE", []):
-            contents = re.sub(r'(?=Op.*"%s")' % re.escape(disable), "// ", contents, count=1)
+            contents = re.sub(
+                r'(?=Op.*"%s")' % re.escape(disable), "// ", contents, count=1
+            )
 
         params.write_text(contents, encoding="utf-8")
 
@@ -62,7 +72,8 @@ def run_test(*, BEST_SOLUTION, **kwargs):
             elapsed += perf_counter() - start
 
             solutions = [
-                line for line in result.stdout.split("\n\n")[-1].splitlines()
+                line
+                for line in result.stdout.split("\n\n")[-1].splitlines()
                 if line and not line.startswith("Length ")
             ]
 
