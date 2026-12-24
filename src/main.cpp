@@ -229,6 +229,24 @@ static void cache_level(const int n, const bool numeric, std::unique_ptr<Node> &
     }
 }
 
+static void bfs() {
+    using std::chrono::high_resolution_clock;
+
+    // Reuse the candidate until it is accepted into the cache
+    // to avoid having to allocate nodes that aren't used
+    std::unique_ptr<Node> child;
+    for (int n = 1; n <= CACHE_LENGTH; n++) {
+        const auto start = high_resolution_clock::now();
+
+        // Cache non-numeric endings first so they win equal length ties
+        cache_level(n, false, child);
+        cache_level(n, true, child);
+
+        const std::chrono::duration<double, std::milli> duration = high_resolution_clock::now() - start;
+        printf("Length %d: %zu expressions searched in %.03fms\n", n, cache[n].size(), duration.count());
+    }
+}
+
 
 static void search_dfs(const Node &parent, const int remaining, const int min_op_length) {
     Node child;
@@ -255,25 +273,8 @@ static void search_dfs(const Node &parent, const int remaining, const int min_op
     }
 }
 
-int main() {
+static void dfs() {
     using std::chrono::high_resolution_clock;
-
-    init();
-    print_init();
-
-    // Reuse the candidate until it is accepted into the cache
-    // to avoid having to allocate nodes that aren't used
-    std::unique_ptr<Node> child;
-    for (int n = 1; n <= CACHE_LENGTH; n++) {
-        const auto start = high_resolution_clock::now();
-
-        // Cache non-numeric endings first so they win equal length ties
-        cache_level(n, false, child);
-        cache_level(n, true, child);
-
-        const std::chrono::duration<double, std::milli> duration = high_resolution_clock::now() - start;
-        printf("Length %d: %zu expressions searched in %.03fms\n", n, cache[n].size(), duration.count());
-    }
 
     const auto start = high_resolution_clock::now();
     for (int n = CACHE_LENGTH; n >= 0; n--) {
@@ -290,6 +291,15 @@ int main() {
     } else {
         printf("Length %d: search in %.03fms\n", MAX_LENGTH, duration.count());
     }
+}
+
+
+int main() {
+    init();
+    print_init();
+
+    bfs();
+    dfs();
 
     return EXIT_SUCCESS;
 }
