@@ -6,6 +6,8 @@ If you're not yet familiar with Stax, please play around with it in the online i
 
 ## Usage
 
+Prerequisites: a C++20 compiler (the default is `g++`), Make and Boost.
+
 Edit the search parameters and `inputs`/`targets` in `params.h` and run with:
 
 ```bash

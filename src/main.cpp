@@ -4,9 +4,10 @@
 #include <algorithm>
 #include <chrono>
 #include <memory>
-#include <unordered_set>
 #include <utility>
 #include <vector>
+
+#include <boost/unordered/unordered_flat_set.hpp>
 
 #include "ops.h"
 #include "params.h"
@@ -65,7 +66,7 @@ static uint32_t total_ops = 0;
 static int8_t max_depth_change = 0;
 
 static Cache cache;
-static std::unordered_set<const Node *, Node::Hash, Node::Equal> seen;
+static boost::unordered_flat_set<const Node *, Node::Hash, Node::Equal> seen;
 
 static const std::vector<Op> &ops_for(const Node &parent, const int length, const bool numeric) {
     const bool needs_space = numeric && parent.op && parent.op->is_numeric;
