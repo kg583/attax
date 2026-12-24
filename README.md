@@ -27,13 +27,13 @@ If you are familiar with Stax, you would know there's primality test operator bu
 Let's see if attax can find this solution. First we need to set the inputs and targets in params.h:
 
 ```cpp
-static constexpr int64_t inputs[] = {
+static constexpr auto INPUTS = Array(
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
-};
+);
 
-static constexpr int64_t targets[] = {
+static constexpr auto TARGETS = Array(
     0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1
-};
+);
 ```
 
 Attax will give you all possible solutions up to your target length, so to reduce clutter and running time you can optionally limit your **MAX_LENGTH**. Since we know `|p` is a solution and it has a character length of 2, we can set the **MAX_LENGTH** to be 2.
