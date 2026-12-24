@@ -85,11 +85,13 @@ static void init() {
     }
 
     // Build ops
+    bool has_H = false;
     for (const Op &op : OPS) {
         if (LENGTH <= MAX_LENGTH) {
             ALL_OPS[LENGTH][op.is_numeric].push_back(op);
             total_ops++;
 
+            if (op.name == "H") has_H = true;
             if (op.depth_change < max_depth_change) max_depth_change = op.depth_change;
         }
     }
@@ -106,7 +108,7 @@ static void init() {
         if (LENGTH > MAX_LENGTH) break;
 
         // Skip literals that can be made from H
-        if (literal % 2 == 0 && (literal <= 20 ||
+        if (has_H && literal % 2 == 0 && (literal <= 20 ||
             (100 <= literal && literal <= 200) ||
             (1000 <= literal && literal <= 2000) ||
             (10000 <= literal && literal <= 20000) ||
