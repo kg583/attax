@@ -175,6 +175,7 @@ static std::vector OPS = {
     // Macros
     // Op::unary("E|+", digit_sum, Image::Nonnegative),
     // Op::unary("E:*", digit_product, Image::Nonnegative),
+    // Op::unary(":F:*", radical, Image::Positive),
     // Op::ternary("#s%", pow_mod),
     // Op::binary("|5s%", nth_fib_mod),
     // Op::ternary("|Cs%", choose_mod),

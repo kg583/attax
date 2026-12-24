@@ -737,6 +737,22 @@ bool digit_product(int64_t a, int64_t &result) {
     return true;
 }
 
+bool radical(int64_t a, int64_t &result) {
+    a = std::abs(a);
+    result = 1;
+
+    while (a > 1) {
+        const int64_t p = prime_factor(a);
+        result *= p;
+
+        while (a % p == 0) {
+            a /= p;
+        }
+    }
+
+    return true;
+}
+
 bool pow_mod(int64_t a, int64_t b, const int64_t m, int64_t &result) {
     const int64_t t = m != 1 && m != -1;
 

@@ -134,6 +134,7 @@ bool push_one_zero(State *state);
 
 bool digit_sum(int64_t a, int64_t &result);
 bool digit_product(int64_t a, int64_t &result);
+bool radical(int64_t a, int64_t &result);
 bool pow_mod(int64_t a, int64_t b, int64_t m, int64_t &result);
 bool nth_fib_mod(int64_t a, int64_t m, int64_t &result);
 bool choose_mod(int64_t a, int64_t b, int64_t m, int64_t &result);
