@@ -29,8 +29,8 @@ public:
     }
 
     [[nodiscard]]
-    bool matches_target(const int64_t target) const noexcept {
-        return depth == 1 && MATCHER.match(top(), target);
+    bool matches_target(const int64_t target) const {
+        return depth == 1 && MATCH(top(), target);
     }
 };
 
@@ -38,13 +38,13 @@ public:
 class Node {
 
 public:
-    std::array<State, NUM_INPUTS> states;
+    std::array<State, NUM_TARGETS> states;
     const Node *parent = nullptr;
     const Op *op = nullptr;
 
     [[nodiscard]]
-    bool matches_targets() const noexcept {
-        for (size_t k = 0; k < NUM_INPUTS; k++) {
+    bool matches_targets() const {
+        for (size_t k = 0; k < NUM_TARGETS; k++) {
             if (!states[k].matches_target(TARGETS[k])) {
                 return false;
             }
@@ -56,7 +56,7 @@ public:
     void cache_hash() noexcept {
         hash = 0;
 
-        for (size_t i = 0; i < NUM_INPUTS; i++) {
+        for (size_t i = 0; i < NUM_TARGETS; i++) {
             constexpr std::hash<int64_t> hash_value{};
             const auto & [stack, depth, _, x, y] = states[i];
 
@@ -68,6 +68,24 @@ public:
             hash = 31 * hash + hash_value(x);
             hash = 31 * hash + hash_value(y);
         }
+    }
+
+    void print() const noexcept {
+        print(op);
+        putchar('\n');
+    }
+
+    bool print(const Op *curr) const noexcept {
+        if (parent) {
+            const bool was_number = parent->print(parent->op);
+            if (was_number && curr->is_numeric) {
+                putchar(' ');
+            }
+
+            printf(curr->name.c_str());
+            return curr->is_numeric;
+        }
+        return false;
     }
 
     struct Hash {

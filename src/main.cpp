@@ -1,4 +1,3 @@
-#include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -15,19 +14,6 @@
 #include "state.h"
 
 
-static bool print_node(const Node *parent, const Op *op) {
-    if (parent) {
-        const bool was_number = print_node(parent->parent, parent->op);
-        if (was_number && op->is_numeric) {
-            putchar(' ');
-        }
-
-        fputs(op->name.c_str(), stdout);
-        return op->is_numeric;
-    }
-    return false;
-}
-
 static bool try_apply(const State &parent, const Op &op, const int min_depth, const int max_depth, State &child) {
     if (const int depth = parent.depth + op.depth_change; depth < min_depth || depth > max_depth) return false;
 
@@ -40,7 +26,7 @@ static bool extend_node(const Node &parent, const Op &op, const int max_depth, N
     if (parent.op && parent.op->image.min == parent.op->image.max && parent.op->name.length() == 1 &&
         (op.name == "X" || op.name == "Y")) return false;
 
-    for (size_t k = 0; k < NUM_INPUTS; k++) {
+    for (size_t k = 0; k < NUM_TARGETS; k++) {
         // Does the op fail or deepen the stack too much?
         if (!try_apply(parent.states[k], op, 0, max_depth, child.states[k])) return false;
 
@@ -49,8 +35,7 @@ static bool extend_node(const Node &parent, const Op &op, const int max_depth, N
 
         // Does the op irrecoverably collapse distinct values?
         for (size_t j = 0; j < k; j++) {
-            if (typeid(MATCHER) != typeid(Custom) && MATCHER.transform(TARGETS[j]) != MATCHER.transform(TARGETS[k]) &&
-                child.states[j] == child.states[k]) return false;
+            if (!CUSTOM_MATCHER && TARGETS[j] != TARGETS[k] && child.states[j] == child.states[k]) return false;
         }
     }
 
@@ -61,7 +46,7 @@ static bool extend_node(const Node &parent, const Op &op, const int max_depth, N
 
 static bool matches_after_op(const Node &parent, const Op &op) {
     State state;
-    for (size_t k = 0; k < NUM_INPUTS; k++) {
+    for (size_t k = 0; k < NUM_TARGETS; k++) {
         if (!try_apply(parent.states[k], op, 1, 1, state) || !state.matches_target(TARGETS[k])) {
             return false;
         }
@@ -120,6 +105,14 @@ static void init() {
         const Op op = Op::push(std::to_string(literal), literal, true);
         if (LENGTH > MAX_LENGTH) break;
 
+        // Skip literals that can be made from H
+        if (literal % 2 == 0 && (literal <= 20 ||
+            (100 < literal && literal <= 200) ||
+            (1000 < literal && literal <= 2000) ||
+            (10000 < literal && literal <= 20000) ||
+            (100000 < literal && literal <= 200000))
+            ) continue;
+
         ALL_OPS[LENGTH][true].push_back(op);
         total_ops++;
     }
@@ -131,9 +124,9 @@ static void init() {
             if (op.depth_change > 0 || op.image == Image::None) continue;
 
             // Don't consider ops which cannot reach the target
-            if (MATCHER.monotonic && (MIN_TARGET < op.image.min || MAX_TARGET > op.image.max)) continue;
+            if (!CUSTOM_MATCHER && (MIN_TARGET < op.image.min || MAX_TARGET > op.image.max)) continue;
 
-            if (FINAL_BOOLEAN && typeid(MATCHER) == typeid(Truthy) && op.image != Image::Boolean) continue;
+            if (FINAL_BOOLEAN && op.image != Image::Boolean) continue;
 
             if (const int starting_depth = 1 - op.depth_change; starting_depth <= MAX_STACK) {
                 FINAL_OPS[length][starting_depth].push_back(&op);
@@ -155,17 +148,26 @@ static void init() {
 
     // Initialise root
     Node *root = new Node();
-    for (size_t i = 0; i < NUM_INPUTS; i++) {
-        State &state = root->states[i];
-        state.depth = 1;
-        state.stack[0] = INPUTS[i];
+    for (size_t i = 0; i < NUM_TARGETS; i++) {
+        auto & [stack, depth, _, x, y] = root->states[i];
 
-        if constexpr (USE_CURRENT) state._ = INPUTS[i];
+        for (const int64_t val : INITIAL_STACK) {
+            stack[depth] = val;
+            depth++;
+        }
+
+        if constexpr (!INPUTS.empty()) {
+            stack[depth] = INPUTS[i];
+            depth++;
+
+            if constexpr (USE_CURRENT) _ = INPUTS[i];
+        }
+
         if constexpr (!INITIAL_X.empty()) {
-            state.x = INITIAL_X[i];
+            x = INITIAL_X[i];
         }
         if constexpr (!INITIAL_Y.empty()) {
-            state.y = INITIAL_Y[i];
+            y = INITIAL_Y[i];
         }
     }
 
@@ -179,11 +181,14 @@ static void init() {
 }
 
 static void print_init() {
-    printf("Mapping on %ld inputs provided.\n", NUM_INPUTS);
+    printf("Mapping with %ld targets provided.\n", NUM_TARGETS);
     printf("Searching expressions up to length %d, caching up to length %d.\n", MAX_LENGTH, CACHE_LENGTH);
+    printf("Intermediate stacks bounded to depth %d, with final target depth %d.\n", MAX_STACK, MAX_FINAL_DEPTH);
     putchar('\n');
 
-    printf("%d ops enabled, including integer literals <= %d.\n", total_ops, MAX_LITERAL);
+    printf("%d ops enabled, including%s integer literals <= %d.\n", total_ops, USE_CURRENT ? " _ and" : "", MAX_LITERAL);
+    printf(CUSTOM_MATCHER ? "Custom matcher is enabled.\n" : "");
+    printf(FINAL_BOOLEAN ? "Only boolean ops will be tried at the end of DFS.\n" : "");
     putchar('\n');
 
     printf("Factorization enabled for values <= %ld.\n", MAX_FACTOR);
@@ -194,8 +199,8 @@ static void print_init() {
 
 
 static void cache_level(const int n, const bool numeric, std::unique_ptr<Node> &child) {
-    // Largest depth that can still be reduced to one in the remaining characters
-    const int max_depth = 1 - (MAX_LENGTH - n) * max_depth_change;
+    // Largest depth that can still be reduced to MAX_FINAL_DEPTH in the remaining characters
+    const int max_depth = MAX_FINAL_DEPTH - (MAX_LENGTH - n) * max_depth_change;
     for (int op_length = 1; op_length <= n; op_length++) {
         // Skip if ALL_OPS is empty
         if (ALL_OPS[op_length][numeric].empty() && (!numeric || ALL_OPS[op_length - 1][true].empty())) continue;
@@ -208,10 +213,7 @@ static void cache_level(const int n, const bool numeric, std::unique_ptr<Node> &
 
                 if (!extend_node(*parent, op, max_depth, *child)) continue;
 
-                if (child->matches_targets()) {
-                    print_node(parent.get(), &op);
-                    putchar('\n');
-                }
+                if (child->matches_targets()) child->print();
 
                 // Already seen
                 child->cache_hash();
@@ -229,15 +231,12 @@ static void search_dfs(const Node &parent, const int remaining, const int min_op
     Node child;
     for (int op_length = min_op_length; op_length < remaining; op_length++) {
         const int next_remaining = remaining - op_length;
-        const int max_depth = 1 - next_remaining * max_depth_change;
+        const int max_depth = MAX_FINAL_DEPTH - next_remaining * max_depth_change;
         for (const bool numeric : {false, true}) {
             for (const Op &op : ops_for(parent, op_length, numeric)) {
                 if (!extend_node(parent, op, max_depth, child)) continue;
 
-                if (child.matches_targets()) {
-                    print_node(&parent, &op);
-                    putchar('\n');
-                }
+                if (child.matches_targets()) child.print();
                 search_dfs(child, next_remaining, 1);
             }
         }
@@ -246,8 +245,9 @@ static void search_dfs(const Node &parent, const int remaining, const int min_op
     // At the length limit do more optimisations
     for (const Op *op : FINAL_OPS[remaining][parent.states[0].depth]) {
         if (matches_after_op(parent, *op)) {
-            print_node(&parent, op);
-            putchar('\n');
+            child.parent = &parent;
+            child.op = op;
+            child.print();
         }
     }
 }

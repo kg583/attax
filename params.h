@@ -3,10 +3,9 @@
 
 #include <stdint.h>
 #include <algorithm>
-#include <array>
 #include <string>
-#include "match.h"
 #include "ops.h"
+#include "util.h"
 
 
 /* Standard settings */
@@ -20,34 +19,39 @@
 // Digits 0..9 and A (10) are always enabled
 #define MAX_LITERAL 99
 
+static constexpr auto INPUTS = Array(
+    1, 2, 3, 4
+);
+
+static constexpr auto TARGETS = Array(
+    4495, 2332880, 177910271, 5076503124
+);
+
+
+/* Register settings */
+
 // Whether _ is set to each input value
 #define USE_CURRENT true
 
-static constexpr int64_t INPUTS[] = {
-    1, 2, 3, 4
-};
-
-static constexpr int64_t TARGETS[] = {
-    4495, 2332880, 177910271, 5076503124
-};
+// Initial stack contents below each input
+static constexpr auto INITIAL_STACK = Array();
 
 // Initial register values for each input; leave empty for no initialization
-// Example: static constexpr std::array<int64_t, 4> INITIAL_X[] = {1, 2, 3, 4};
-static constexpr std::array<int64_t, 0> INITIAL_X = {};
-static constexpr std::array<int64_t, 0> INITIAL_Y = {};
+// Example: static constexpr auto INITIAL_X = Array(1, 2, 3, 4);
+static constexpr auto INITIAL_X = Array();
+static constexpr auto INITIAL_Y = Array();
 
 
 /* Matcher settings */
 
-// Matcher type for comparing expression output to TARGETS
-// Can be Default(), Truthy(), Mod(n), or Custom() w/ matcher defined below
-static constexpr auto MATCHER = Default();
+// Whether to use a custom matcher defined below
+#define CUSTOM_MATCHER false
 
-constexpr int64_t Custom::transform(int64_t val) const {
+constexpr int64_t transform(int64_t val) {
     return val;
 }
 
-constexpr bool Custom::match(int64_t actual, int64_t target) const {
+constexpr bool match(int64_t actual, int64_t target) {
     return transform(actual) == transform(target);
 }
 
@@ -63,8 +67,13 @@ constexpr bool Custom::match(int64_t actual, int64_t target) const {
 #define MIN_VALUE INT64_MIN
 #define MAX_VALUE INT64_MAX
 
-// If the MATCHER is Truthy, use only boolean ops at the end of an expression during DFS
+// Use only boolean ops at the end of an expression during DFS (for boolean targets)
 #define FINAL_BOOLEAN false
+
+// The maximum depth of the stack at the end of an expression
+// Any op which produces "junk" alongside a desired value can be replaced by one that doesn't
+// Thus, there is not much reason to ever increase this, but you can if you want to
+#define MAX_FINAL_DEPTH 1
 
 
 static std::vector OPS = {
@@ -173,22 +182,25 @@ static std::vector OPS = {
     // Op::binary(":Cs%", catalan_mod),
 };
 
-static size_t NUM_OPS = std::size(OPS);
-
 
 static_assert(MAX_LENGTH >= 1, "MAX_LENGTH must be at least 1");
 static_assert(MAX_CACHE_LENGTH >= 0, "MAX_CACHE_LENGTH must be non-negative");
 static_assert(MAX_LITERAL >= 10, "Digits 0..9 and A (10) are always enabled");
-static_assert(MAX_LITERAL <= INT64_MAX,
-    "MAX_LITERAL > INT64_MAX, this is not allowed as the calculations use int64_t");
+static_assert(MAX_LITERAL <= INT64_MAX, "MAX_LITERAL must be <= INT64_MAX");
+static_assert(MAX_FACTOR >= 0, "MAX_FACTOR must be non-negative");
+static_assert(MAX_FINAL_DEPTH >= 1, "MAX_FINAL_DEPTH must be at least 1");
 
-#define NUM_INPUTS std::size(INPUTS)
-static_assert(std::size(TARGETS) == NUM_INPUTS,
+#define NUM_TARGETS TARGETS.size()
+static_assert(!TARGETS.empty(),
+              "TARGETS cannot be empty");
+static_assert(INPUTS.size() == NUM_TARGETS || INPUTS.empty(),
               "INPUTS length doesn't match TARGETS length");
-static_assert(INITIAL_X.empty() || INITIAL_X.size() == NUM_INPUTS,
+static_assert(INITIAL_X.size() == NUM_TARGETS || INITIAL_X.empty(),
               "INITIAL_X must be empty or have one value per input");
-static_assert(INITIAL_Y.empty() || INITIAL_Y.size() == NUM_INPUTS,
+static_assert(INITIAL_Y.size() == NUM_TARGETS || INITIAL_Y.empty(),
               "INITIAL_Y must be empty or have one value per input");
+static_assert(!INPUTS.empty() || NUM_TARGETS == 1 || !INITIAL_X.empty() || !INITIAL_Y.empty(),
+              "Initial state configuration is constant and cannot reach more than one target");
 
 #define MAX_STACK (MAX_LENGTH + 1)
 // The final length doesn't need caching and can do execs one at a time and compare to output
@@ -196,12 +208,15 @@ static_assert(INITIAL_Y.empty() || INITIAL_Y.size() == NUM_INPUTS,
 #define MIN_DFS (CACHE_LENGTH + 1)
 
 
+static auto TRANSFORM = CUSTOM_MATCHER ? transform : [](int64_t val) { return val; };
+static auto MATCH = CUSTOM_MATCHER ? match : [](int64_t actual, int64_t target) { return actual == target; };
+
 static constexpr int64_t MIN_TARGET = std::ranges::min(TARGETS);
 static constexpr int64_t MAX_TARGET = std::ranges::max(TARGETS);
 
-static_assert(!MATCHER.monotonic || MATCHER.transform(MIN_TARGET) >= MATCHER.transform(MIN_VALUE),
+static_assert(!CUSTOM_MATCHER || MIN_TARGET >= MIN_VALUE,
     "MIN_VALUE bound makes at least one target unreachable");
-static_assert(!MATCHER.monotonic || MATCHER.transform(MAX_TARGET) <= MATCHER.transform(MAX_VALUE),
+static_assert(!CUSTOM_MATCHER || MAX_TARGET <= MAX_VALUE,
     "MAX_VALUE bound makes at least one target unreachable");
 
 
