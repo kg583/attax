@@ -107,10 +107,10 @@ static void init() {
 
         // Skip literals that can be made from H
         if (literal % 2 == 0 && (literal <= 20 ||
-            (100 < literal && literal <= 200) ||
-            (1000 < literal && literal <= 2000) ||
-            (10000 < literal && literal <= 20000) ||
-            (100000 < literal && literal <= 200000))
+            (100 <= literal && literal <= 200) ||
+            (1000 <= literal && literal <= 2000) ||
+            (10000 <= literal && literal <= 20000) ||
+            (100000 <= literal && literal <= 200000))
             ) continue;
 
         ALL_OPS[LENGTH][true].push_back(op);
