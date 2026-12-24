@@ -30,8 +30,8 @@ def run_test(*, BEST_SOLUTION, **kwargs):
             if isinstance(v, list):
                 values = ", ".join(map(str, v))
                 contents = re.sub(
-                    r"^(static constexpr auto %s = Array\()[^;]*(\);)" % k,
-                    r"\1 %s \2;" % values,
+                    r"^(static constexpr auto %s = Array\()[^)]*" % k,
+                    r"\1 %s" % values,
                     contents,
                     flags=re.MULTILINE,
                 )
